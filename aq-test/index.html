@@ -1,0 +1,531 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AQ — 동물 본능 테스트 | Mind Balance</title>
+  <meta name="description" content="내 안에 숨은 진짜 동물은? 12가지 상황으로 테스트해보세요!" />
+  
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  
+  <style>
+    :root { 
+      --primary: #059669; /* Emerald Green */
+      --primary-gradient: linear-gradient(135deg, #059669 0%, #10b981 100%);
+      --card-bg: rgba(255, 255, 255, 0.95);
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --border-color: #d1d5db;
+      --leaf-pattern: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M20 5 C30 5, 35 15, 20 35 C5 15, 10 5, 20 5 Z" fill="rgba(16, 185, 129, 0.05)"/></svg>');
+    }
+    [data-theme="dark"] { 
+      --primary: #34d399; 
+      --primary-gradient: linear-gradient(135deg, #059669 0%, #34d399 100%);
+      --card-bg: rgba(24, 24, 27, 0.9);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #3f3f46;
+      --leaf-pattern: url('data:image/svg+xml;utf8,<svg width="40" height="40" viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M20 5 C30 5, 35 15, 20 35 C5 15, 10 5, 20 5 Z" fill="rgba(52, 211, 153, 0.03)"/></svg>');
+    }
+    
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Pretendard', system-ui, sans-serif;
+      background: var(--leaf-pattern), linear-gradient(135deg, #f0fdf4 0%, #ecfccb 100%);
+      background-size: 40px 40px, 100% 100%;
+      min-height: 100vh;
+      color: var(--text-main);
+      transition: background 0.3s ease;
+    }
+    [data-theme="dark"] body {
+      background: var(--leaf-pattern), linear-gradient(135deg, #14532d 0%, #064e3b 100%);
+      background-size: 40px 40px, 100% 100%;
+    }
+
+    .site-header {
+      background: rgba(255,255,255,0.8);
+      backdrop-filter: blur(12px);
+      position: sticky;
+      top: 0;
+      z-index: 100;
+      border-bottom: 1px solid var(--border-color);
+      padding: 16px 0;
+    }
+    [data-theme="dark"] .site-header { background: rgba(15, 12, 27, 0.8); }
+
+    .test-hero {
+      text-align: center;
+      padding: 60px 20px 30px;
+    }
+    .test-hero h1 {
+      font-family: 'Plus Jakarta Sans', 'Pretendard', sans-serif;
+      font-size: 2.6rem;
+      font-weight: 800;
+      background: var(--primary-gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+      letter-spacing: -0.5px;
+    }
+    .test-hero p {
+      color: var(--text-muted);
+      font-size: 1.1rem;
+    }
+
+    .test-container {
+      max-width: 640px;
+      margin: 0 auto;
+      padding: 0 20px 60px;
+    }
+
+    /* 카드 베이스 공통 애니메이션 */
+    .question-card, .result-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(8px);
+      border: 1px solid var(--border-color);
+      border-radius: 28px;
+      padding: 40px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.06);
+      animation: slideUp 0.5s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .progress {
+      height: 8px;
+      background: var(--border-color);
+      border-radius: 9999px;
+      overflow: hidden;
+      margin-bottom: 35px;
+    }
+    .progress-bar {
+      height: 100%;
+      background: var(--primary-gradient);
+      box-shadow: 0 0 10px rgba(124, 58, 237, 0.5);
+      transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+
+    /* 선택지 버튼 세련되게 가공 */
+    .option-btn {
+      width: 100%;
+      padding: 20px 24px;
+      margin: 14px 0;
+      border: 1px solid var(--border-color);
+      background: rgba(255, 255, 255, 0.5);
+      color: var(--text-main);
+      border-radius: 18px;
+      text-align: left;
+      font-size: 1.05rem;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all 0.25s ease;
+    }
+    [data-theme="dark"] .option-btn { background: rgba(255,255,255,0.03); }
+    
+    .option-btn:hover {
+      border-color: var(--primary);
+      background: rgba(124, 58, 237, 0.05);
+      transform: translateY(-2px);
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.12);
+    }
+
+    /* 결과 페이지 디테일 요소 */
+    .hidden { display: none !important; }
+    
+    .keyword-badge {
+      display: inline-block;
+      padding: 6px 14px;
+      background: rgba(124, 58, 237, 0.1);
+      color: var(--primary);
+      border-radius: 99px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      margin: 4px;
+    }
+
+    .detail-analysis {
+      text-align: left;
+      margin: 30px 0;
+      padding: 24px;
+      background: rgba(0,0,0,0.02);
+      border-radius: 20px;
+      border-left: 4px solid var(--primary);
+    }
+    [data-theme="dark"] .detail-analysis { background: rgba(255,255,255,0.02); }
+
+    .detail-analysis p {
+      font-size: 1.05rem;
+      line-height: 1.7;
+      margin-bottom: 12px;
+    }
+    .detail-analysis p:last-child { margin-bottom: 0; }
+
+    /* 궁합 매칭 아키텍처 */
+    .chemistry-box {
+      display: flex;
+      justify-content: space-between;
+      gap: 15px;
+      margin-top: 25px;
+    }
+    .chem-item {
+      flex: 1;
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(0,0,0,0.03);
+      font-size: 0.95rem;
+    }
+    [data-theme="dark"] .chem-item { background: rgba(255,255,255,0.04); }
+    .chem-item.good { border: 1px solid rgba(16, 185, 129, 0.2); }
+    .chem-item.bad { border: 1px solid rgba(239, 68, 68, 0.2); }
+  </style>
+</head>
+<body>
+
+  <header class="site-header">
+    <div style="max-width:1200px; margin:0 auto; padding:0 20px; display:flex; justify-content:space-between; align-items:center;">
+      <a href="../index.html" style="font-size:1.6rem; font-weight:800; color:var(--primary); text-decoration:none; font-family:'Plus Jakarta Sans';">Mind Balance</a>
+    </div>
+  </header>
+
+  <main>
+    <section class="test-hero">
+      <h1>🐾 AQ — 동물 본능 테스트</h1>
+      <p>무의식적 야생성을 분석하여 당신의 성격 판도를 파악합니다.</p>
+    </section>
+
+    <div class="test-container">
+      <div id="question-screen">
+        <div class="progress">
+          <div id="progress-bar" class="progress-bar" style="width:0%"></div>
+        </div>
+        <div class="question-card">
+          <h2 id="question-text" style="font-size:1.45rem; line-height:1.5; margin-bottom:35px; font-weight: 700;"></h2>
+          <div id="options"></div>
+        </div>
+      </div>
+
+      <div id="result-screen" class="hidden">
+        <div class="result-card">
+          <h2 style="font-size:1.4rem; font-weight: 600; color: var(--text-muted); margin-bottom:10px;">숨겨진 자아 야생 본능</h2>
+          
+          <div id="animal-emoji" style="font-size:6.5rem; margin:15px 0; filter: drop-shadow(0 10px 15px rgba(0,0,0,0.15));"></div>
+          <h3 id="animal-name" style="font-size:2.4rem; font-weight:800; color:var(--primary); margin-bottom:15px;"></h3>
+          
+          <div id="animal-keywords" style="margin-bottom: 25px;"></div>
+
+          <div id="animal-desc-box" class="detail-analysis"></div>
+          
+          <div class="chemistry-box">
+            <div class="chem-item good">
+              <strong style="color: #10b981; display:block; margin-bottom:6px;">🤝 최고의 조합</strong>
+              <span id="chem-good-name"></span>
+            </div>
+            <div class="chem-item bad">
+              <strong style="color: #ef4444; display:block; margin-bottom:6px;">⚡ 최악의 조합</strong>
+              <span id="chem-bad-name"></span>
+            </div>
+          </div>
+          
+          <div style="margin-top:40px; display:flex; flex-direction:column; gap:12px;">
+            <button onclick="shareResult()" 
+                    style="background: var(--primary-gradient); color:white; border:none; padding:18px 36px; border-radius:16px; font-size:1.1rem; font-weight:700; cursor:pointer; box-shadow: 0 10px 20px rgba(5, 150, 105, 0.25); width:100%;">
+              📱 결과 복사 및 공유하기
+            </button>
+            <button onclick="restartTest()" 
+                    style="background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding:18px 36px; border-radius:16px; font-size:1.1rem; font-weight:600; cursor:pointer; width:100%;">
+              다시하기
+            </button>
+            <button onclick="location.href='../index.html'" 
+                    style="background: transparent; border: 1px solid var(--border-color); color: var(--text-main); padding:18px 36px; border-radius:16px; font-size:1.1rem; font-weight:600; cursor:pointer; width:100%;">
+              메인화면으로 가기
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    // 기존 질문 데이터 유지 (그대로 호환)
+    const questions = [
+      {
+        q: "친구들과의 모임에서 계획이 갑자기 바뀌었을 때?",
+        options: [
+          { text: "즉흥적으로 즐기며 따라간다", score: 3 },
+          { text: "조용히 상황을 관찰한다", score: 2 },
+          { text: "새로운 계획을 주도한다", score: 4 },
+          { text: "편안하게 받아들이고 휴식한다", score: 1 }
+        ]
+      },
+      {
+        q: "위기 상황이 발생했을 때 가장 먼저 하는 행동은?",
+        options: [
+          { text: "빠르게 탈출 경로를 찾는다", score: 3 },
+          { text: "위험을 분석하고 전략을 세운다", score: 4 },
+          { text: "주변 사람들을 보호한다", score: 2 },
+          { text: "안전한 곳으로 최대한 빨리 간다", score: 1 }
+        ]
+      },
+      {
+        q: "새로운 사람을 만났을 때 당신은?",
+        options: [
+          { text: "먼저 다가가서 이야기를 시작한다", score: 3 },
+          { text: "상대를 관찰하며 천천히 다가간다", score: 2 },
+          { text: "상대의 에너지를 느끼고 반응한다", score: 4 },
+          { text: "조용히 지켜보다가 필요할 때만 나선다", score: 1 }
+        ]
+      },
+      {
+        q: "하고 싶은 일이 생겼을 때 행동 패턴은?",
+        options: [
+          { text: "바로 실행에 옮긴다", score: 3 },
+          { text: "철저히 계획을 세운 후 시작한다", score: 4 },
+          { text: "주변 사람들과 함께 한다", score: 2 },
+          { text: "기분이 좋을 때 천천히 시작한다", score: 1 }
+        ]
+      },
+      {
+        q: "스트레스를 받을 때 가장 하고 싶은 것은?",
+        options: [
+          { text: "혼자서 깊이 생각한다", score: 2 },
+          { text: "운동이나 활동으로 풀어낸다", score: 3 },
+          { text: "친구들에게 털어놓는다", score: 1 },
+          { text: "잠을 자거나 쉬면서 회복한다", score: 4 }
+        ]
+      },
+      {
+        q: "리더 역할을 맡게 되었을 때?",
+        options: [
+          { text: "강하게 이끈다", score: 4 },
+          { text: "영리하게 전략을 세운다", score: 3 },
+          { text: "팀원들의 의견을 존중한다", score: 2 },
+          { text: "편안한 분위기를 만든다", score: 1 }
+        ]
+      },
+      {
+        q: "자유 시간에 주로 하는 일은?",
+        options: [
+          { text: "새로운 것을 탐험한다", score: 3 },
+          { text: "혼자만의 시간을 즐긴다", score: 2 },
+          { text: "친구들과 어울린다", score: 1 },
+          { text: "편안하게 쉬거나 취미를 즐긴다", score: 4 }
+        ]
+      },
+      {
+        q: "경쟁 상황에서 당신의 스타일은?",
+        options: [
+          { text: "이기기 위해 최선을 다한다", score: 4 },
+          { text: "스마트하게 승리한다", score: 3 },
+          { text: "재미있게 즐긴다", score: 2 },
+          { text: "참여 자체를 즐긴다", score: 1 }
+        ]
+      },
+      {
+        q: "큰 결정을 내려야 할 때?",
+        options: [
+          { text: "직감에 따라 빠르게 결정한다", score: 3 },
+          { text: "철저히 분석 후 결정한다", score: 4 },
+          { text: "주변 의견을 듣고 결정한다", score: 2 },
+          { text: "마음이 편안한 쪽을 선택한다", score: 1 }
+        ]
+      },
+      {
+        q: "파티나 모임에서 당신의 역할은?",
+        options: [
+          { text: "분위기 메이커", score: 3 },
+          { text: "관찰자", score: 2 },
+          { text: "리더", score: 4 },
+          { text: "편안한 참가자", score: 1 }
+        ]
+      },
+      {
+        q: "새로운 환경에 적응할 때?",
+        options: [
+          { text: "빠르게 적응하고 주도한다", score: 4 },
+          { text: "천천히 관찰하며 적응한다", score: 2 },
+          { text: "흥미롭게 탐험한다", score: 3 },
+          { text: "안정적인 루트를 찾는다", score: 1 }
+        ]
+      },
+      {
+        q: "인생의 목표를 세울 때 가장 중요한 것은?",
+        options: [
+          { text: "자유와 모험", score: 3 },
+          { text: "성공과 인정", score: 4 },
+          { text: "안정과 행복", score: 2 },
+          { text: "관계와 조화", score: 1 }
+        ]
+      }
+    ];
+
+    let current = 0;
+    let totalScore = 0;
+
+    function loadQuestion() {
+      const q = questions[current];
+      document.getElementById('question-text').textContent = q.q;
+      document.getElementById('progress-bar').style.width = `${((current + 1) / questions.length) * 100}%`;
+
+      const optionsDiv = document.getElementById('options');
+      optionsDiv.innerHTML = '';
+
+      q.options.forEach(opt => {
+        const btn = document.createElement('button');
+        btn.className = 'option-btn';
+        btn.textContent = opt.text;
+        btn.onclick = () => {
+          totalScore += opt.score;
+          current++;
+          if (current < questions.length) {
+            loadQuestion();
+          } else {
+            showResult();
+          }
+        };
+        optionsDiv.appendChild(btn);
+      });
+    }
+
+    // 완전히 개편 및 고도화된 깊이 있는 분석 데이터 구조
+    const resultDatabase = {
+      wolf: {
+        name: "냉철한 무리의 수장, 늑대",
+        emoji: "🐺",
+        keywords: ["강한 책임감", "독립적 리더십", "차가운 이성", "강한 패밀리즘"],
+        paragraphs: [
+          "당신은 공과 사의 경계가 뚜렷하며, 위기 상황이 닥칠수록 정신을 맑게 가다듬는 차가운 이성을 가졌습니다. 어떤 집단에 가더라도 중심 축을 담당하며 묵직한 존재감을 드러냅니다.",
+          "겉으로는 무심하고 독립적인 개인주의자로 보이지만, '내 사람' 혹은 '내 팀'이라고 판정되는 순간 끝까지 도맡아 보호하려는 엄청난 책임감과 의리를 가지고 있습니다.",
+          "다만, 모든 의사결정과 부담감을 혼자서만 짊어지려는 버릇이 있어 스스로를 고립시킬 우려가 있으니 가끔은 무리의 조력자들에게 기대는 연습도 필요합니다."
+        ],
+        good: "든든한 치유자, 곰 🐻",
+        bad: "영리한 유연성, 여우 🦊"
+      },
+      tiger: {
+        name: "맹렬한 폭풍 돌격대, 호랑이",
+        emoji: "🐯",
+        keywords: ["카리스마", "에너제틱 추진력", "승부사 기질", "솔직담백"],
+        paragraphs: [
+          "당신은 가슴 속에 언제나 뜨거운 열정의 불꽃을 품고 살아가는 행동파 승부사입니다. 애매모호한 타협이나 시간 끌기를 가장 싫어하며, 목표물이 보이면 즉시 돌격하는 추진력이 압도적입니다.",
+          "솔직하고 직설적인 소통 방식을 선호하며, 뒤끝이 전혀 없고 투명합니다. 어떤 실패나 장애물이 앞을 가로막아도 툭툭 털고 일어나는 야생의 회복탄력성이 내재되어 있습니다.",
+          "본인의 확신이 강한 만큼 타인의 사소한 조언이나 디테일한 경고를 무시하고 독단적으로 행동하다 손해를 볼 수 있으니 속도만큼 방향과 완급조절에 신경 쓰면 천하무적입니다."
+        ],
+        good: "자유로운 조망자, 독수리 🦅",
+        bad: "든든한 치유자, 곰 🐻"
+      },
+      fox: {
+        name: "판을 흔드는 책사, 여우",
+        emoji: "🦊",
+        keywords: ["빛나는 재치", "유연한 전략", "상황 판단력", "트렌드 리더"],
+        paragraphs: [
+          "당신은 타고난 오감과 관찰력이 극도로 발달하여 판세의 변화를 누구보다 빠르게 캐치하는 센스의 소유자입니다. 규칙에 얽매이기보다 융통성 있게 우회로를 뚫어내는 능력이 뛰어납니다.",
+          "대인관계에서도 매력적이고 유쾌한 완충제 역할을 톡톡히 해내며 사람들의 심리를 잘 이용합니다. 다재다능하여 무언가를 기획하거나 문제를 임기응변으로 해결할 때 진가를 드러냅니다.",
+          "다만 상황의 단기적인 유불리에 민감하게 움직이다 보니 주변 사람들에게 다소 변덕스럽거나 진정성이 부족하다는 오해를 살 수 있으니, 때로는 진득한 끈기를 보여주는 지혜가 필요합니다."
+        ],
+        good: "자유로운 조망자, 독수리 🦅",
+        bad: "냉철한 수장, 늑대 🐺"
+      },
+      eagle: {
+        name: "하늘 위의 조망자, 독수리",
+        emoji: "🦅",
+        keywords: ["통찰력의 대가", "거시적 시야", "자유 영혼", "이상주의자"],
+        paragraphs: [
+          "당신은 사소한 일상적 트러블이나 감정 싸움에 휘둘리지 않고 한 발짝 멀리서 넓게 조망하는 높은 시야를 품고 있습니다. 본질을 꿰뚫는 직감과 미래 지향적 감각이 남다릅니다.",
+          "속박이나 과도한 구속을 극도로 혐오하며, 내가 원하는 타이밍에 날개를 펴고 비상할 수 있는 독립적인 시간과 공간이 주어질 때 정신적 안정감을 크게 느낍니다.",
+          "다만 이상이 지나치게 높고 스케일이 크다 보니 현실의 자잘한 행정 업무나 매일 반복되는 루틴 처리를 견디지 못하고 쉽게 지루해하는 면이 있으니 하체의 기초 체력을 기르듯 디테일을 챙겨야 합니다."
+        ],
+        good: "맹렬한 돌격대, 호랑이 🐯",
+        bad: "영리한 유연성, 여우 🦊"
+      },
+      bear: {
+        name: "영혼을 채우는 안식처, 곰",
+        emoji: "🐻",
+        keywords: ["안정감의 아이콘", "우직한 의리", "공감 능력", "페이스메이커"],
+        paragraphs: [
+          "당신은 주변 사람들에게 거대한 고목나무처럼 깊은 안정감과 포용력을 제공하는 따뜻하고 든든한 보호막입니다. 감정의 변동 폭이 크지 않아 함께 있을 때 가장 편안한 유형입니다.",
+          "빠른 지름길보다는 정석대로 나아가는 우직함이 장점이며, 약속과 신의를 무엇보다 소중히 여깁니다. 묵묵히 서포트하면서도 팀 전체의 밸런스를 맞춰주는 보이지 않는 주역입니다.",
+          "안정을 지향하는 본능 탓에 새로운 변화나 도전의 기회가 와도 두려움에 쉽게 주저앉거나, 타인의 부탁을 모질게 거절하지 못해 속으로 혼자 끙끙 앓다 스트레스를 적립하는 성향을 주의해야 합니다."
+        ],
+        good: "냉철한 수장, 늑대 🐺",
+        bad: "맹렬한 돌격대, 호랑이 🐯"
+      }
+    };
+
+    function showResult() {
+      document.getElementById('question-screen').classList.add('hidden');
+      document.getElementById('result-screen').classList.remove('hidden');
+
+      let targetData;
+
+      // 점수 구간 매핑 안정화
+      if (totalScore >= 38) {
+        targetData = resultDatabase.wolf;
+      } else if (totalScore >= 32) {
+        targetData = resultDatabase.tiger;
+      } else if (totalScore >= 26) {
+        targetData = resultDatabase.fox;
+      } else if (totalScore >= 20) {
+        targetData = resultDatabase.eagle;
+      } else {
+        targetData = resultDatabase.bear;
+      }
+
+      // 렌더링 엔진 작동
+      document.getElementById('animal-emoji').textContent = targetData.emoji;
+      document.getElementById('animal-name').textContent = targetData.name;
+      
+      // 키워드 배지 동적 생성 루프
+      const kwContainer = document.getElementById('animal-keywords');
+      kwContainer.innerHTML = '';
+      targetData.keywords.forEach(keyword => {
+        const badge = document.createElement('span');
+        badge.className = 'keyword-badge';
+        badge.textContent = `#${keyword}`;
+        kwContainer.appendChild(badge);
+      });
+
+      // 상세 단락 주입
+      const descBox = document.getElementById('animal-desc-box');
+      descBox.innerHTML = '';
+      targetData.paragraphs.forEach(paraText => {
+        const p = document.createElement('p');
+        p.textContent = paraText;
+        descBox.appendChild(p);
+      });
+
+      // 궁합 바인딩
+      document.getElementById('chem-good-name').textContent = targetData.good;
+      document.getElementById('chem-bad-name').textContent = targetData.bad;
+    }
+
+    function shareResult() {
+      const name = document.getElementById('animal-name').textContent;
+      const emoji = document.getElementById('animal-emoji').textContent;
+      const text = `🐾 AQ 동물 본능 테스트 결과\n\n내 안에 숨겨진 자아 본능은 [${emoji} ${name}] 입니다!\n\n당신의 숨겨진 야생 본능은 무엇인가요? 지금 테스트해보세요! 🔥\n👉 ${window.location.href}`;
+      
+      navigator.clipboard.writeText(text).then(() => {
+        alert("✅ 세련된 결과 요약 문구가 클립보드에 복사되었습니다!\n원하는 단톡방이나 SNS에 붙여넣어 공유해보세요 🐾");
+      }).catch(() => {
+        alert("복사에 실패했습니다. 주소창의 링크를 공유해주세요!");
+      });
+    }
+
+    function restartTest() {
+      current = 0;
+      totalScore = 0;
+      document.getElementById('question-screen').classList.remove('hidden');
+      document.getElementById('result-screen').classList.add('hidden');
+      loadQuestion();
+    }
+
+    // 초기 구동 실행
+    window.onload = loadQuestion;
+  </script>
+</body>
+</html>

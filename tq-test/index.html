@@ -1,0 +1,441 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>TQ — 여행 스타일 테스트 | Mind Balance</title>
+  
+  <!-- Fonts & Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css" />
+  
+  <!-- html2canvas 라이브러리 탑재 (결과 저장용) -->
+  <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+  
+  <style>
+    /* Mind Balance 핵심 테마 변수 정의 */
+    :root {
+      --bg-main: #0b0f19;
+      --bg-card: #161b26;
+      --accent-color: #38bdf8;
+      --accent-gradient: linear-gradient(135deg, #38bdf8 0%, #818cf8 100%);
+      --text-main: #f3f4f6;
+      --text-muted: #9ca3af;
+      --border-color: #242b3d;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Pretendard', 'Plus Jakarta Sans', sans-serif; }
+    body { background: var(--bg-main); color: var(--text-main); display: flex; justify-content: center; min-height: 100vh; overflow-x: hidden; }
+
+    /* 전체 레이아웃 컨테이너 */
+    .app-container {
+      width: 100%;
+      max-width: 480px;
+      background: #0f1422;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      border-left: 1px solid var(--border-color);
+      border-right: 1px solid var(--border-color);
+      position: relative;
+    }
+
+    /* 포털 스타일 헤더 */
+    .site-header {
+      padding: 18px 20px;
+      background: rgba(15, 20, 34, 0.8);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--border-color);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      position: sticky;
+      top: 0;
+      z-index: 100;
+    }
+    .logo { font-size: 1.1rem; font-weight: 800; color: var(--text-main); text-decoration: none; letter-spacing: -0.5px; }
+    .logo span { color: var(--accent-color); }
+    .badge-tq { background: var(--accent-gradient); color: #000; font-size: 0.75rem; font-weight: 800; padding: 2px 8px; border-radius: 6px; }
+
+    /* 상단 진행도 인디케이터 */
+    .progress-container { width: 100%; background: var(--border-color); height: 4px; }
+    .progress-bar { width: 0%; height: 100%; background: var(--accent-gradient); transition: width 0.4s cubic-bezier(0.4, 0, 0.2, 1); }
+
+    /* 1. 인트로 화면 */
+    .screen-intro {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      padding: 40px 24px;
+      text-align: center;
+      animation: fadeIn 0.6s ease-out;
+    }
+    .hero-sphere {
+      width: 120px;
+      height: 120px;
+      background: var(--accent-gradient);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 3.5rem;
+      margin-bottom: 30px;
+      box-shadow: 0 20px 40px rgba(56, 189, 248, 0.25);
+      animation: float 3s ease-in-out infinite;
+    }
+    .screen-intro h1 { font-size: 2.2rem; font-weight: 800; line-height: 1.3; margin-bottom: 12px; letter-spacing: -1px; }
+    .screen-intro p { color: var(--text-muted); font-size: 1.05rem; line-height: 1.6; margin-bottom: 40px; word-break: keep-all; }
+
+    /* 공통 프리미엄 버튼 */
+    .btn-premium {
+      background: var(--accent-gradient);
+      color: #0b0f19;
+      border: none;
+      padding: 18px 40px;
+      border-radius: 14px;
+      font-size: 1.15rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      width: 100%;
+      box-shadow: 0 8px 24px rgba(56, 189, 248, 0.2);
+    }
+    .btn-premium:hover { transform: translateY(-2px); box-shadow: 0 12px 30px rgba(56, 189, 248, 0.4); }
+    .btn-premium:active { transform: translateY(0); }
+
+    /* 2. 퀴즈 본문 화면 */
+    .screen-quiz { flex: 1; padding: 40px 24px; display: none; flex-direction: column; justify-content: space-between; }
+    .q-meta { font-size: 0.9rem; font-weight: 700; color: var(--accent-color); text-transform: uppercase; letter-spacing: 1.5px; margin-bottom: 10px; }
+    .q-text { font-size: 1.45rem; font-weight: 700; line-height: 1.45; color: var(--text-main); word-break: keep-all; margin-bottom: 40px; min-height: 90px; }
+    .options-group { display: flex; flex-direction: column; gap: 14px; }
+    
+    .option-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border-color);
+      padding: 18px 20px;
+      border-radius: 14px;
+      font-size: 1rem;
+      font-weight: 600;
+      color: #d1d5db;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.25s ease;
+      line-height: 1.5;
+      word-break: keep-all;
+    }
+    .option-card:hover {
+      border-color: var(--accent-color);
+      background: rgba(56, 189, 248, 0.03);
+      color: var(--text-main);
+      transform: translateX(4px);
+    }
+
+    /* 3. 로딩 화면 */
+    .screen-loading { flex: 1; display: none; flex-direction: column; justify-content: center; align-items: center; padding: 24px; text-align: center; }
+    .spinner { width: 50px; height: 50px; border: 4px solid var(--border-color); border-top-color: var(--accent-color); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 20px; }
+
+    /* 4. 결과 리포트 화면 */
+    .screen-result { display: none; flex-direction: column; background: #0b0f19; }
+    
+    /* 캡처를 전용으로 받을 티켓 프레임 (고급 패키징) */
+    .ticket-frame {
+      padding: 35px 24px;
+      background: radial-gradient(circle at top right, #1e293b 0%, #0f1422 100%);
+      text-align: center;
+      border-bottom: 1px dashed var(--border-color);
+    }
+    .res-subtitle { font-size: 0.85rem; font-weight: 700; color: var(--accent-color); letter-spacing: 2px; text-transform: uppercase; margin-bottom: 10px; }
+    .res-emoji { font-size: 4.5rem; margin: 15px 0; display: inline-block; animation: wave 2s infinite; }
+    .res-title { font-size: 1.9rem; font-weight: 800; color: var(--text-main); margin-bottom: 15px; letter-spacing: -0.5px; word-break: keep-all; }
+    
+    .tag-container { display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; margin-bottom: 30px; }
+    .tag-item { background: rgba(56, 189, 248, 0.1); border: 1px solid rgba(56, 189, 248, 0.2); color: var(--accent-color); padding: 6px 14px; border-radius: 8px; font-size: 0.85rem; font-weight: 700; }
+    
+    .analysis-box { background: var(--bg-card); border: 1px solid var(--border-color); padding: 24px; border-radius: 18px; text-align: left; margin-bottom: 20px; box-shadow: 0 10px 30px rgba(0,0,0,0.2); }
+    .box-hd { font-size: 1.05rem; font-weight: 700; color: #fff; margin-bottom: 14px; display: flex; align-items: center; gap: 8px; border-bottom: 1px solid var(--border-color); padding-bottom: 10px; }
+    .box-body { font-size: 0.95rem; line-height: 1.65; color: #d1d5db; word-break: keep-all; }
+
+    /* 데스티네이션 매칭 아키텍처 */
+    .dest-card { background: linear-gradient(135deg, rgba(56, 189, 248, 0.05) 0%, rgba(129, 131, 248, 0.05) 100%); border: 1px solid rgba(56, 189, 248, 0.15); padding: 20px; border-radius: 16px; text-align: left; margin-bottom: 20px; }
+    .dest-hd { font-size: 0.85rem; font-weight: 700; color: var(--accent-color); text-transform: uppercase; margin-bottom: 4px; }
+    .dest-name { font-size: 1.4rem; font-weight: 800; color: #fff; margin-bottom: 10px; }
+
+    .chemistry-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 15px; }
+    .chem-cell { background: rgba(255,255,255,0.02); border: 1px solid var(--border-color); padding: 12px; border-radius: 12px; text-align: center; }
+    .chem-cell span { display: block; font-size: 0.75rem; color: var(--text-muted); font-weight: 600; margin-bottom: 4px; }
+    .chem-cell strong { font-size: 0.9rem; color: #fff; font-weight: 700; }
+
+    /* 버튼 그룹 */
+    .btn-group { padding: 30px 24px 50px; display: flex; flex-direction: column; gap: 14px; }
+    .btn-save { background: #fff; color: #0b0f19; }
+    .btn-save:hover { background: #e5e7eb; box-shadow: 0 10px 25px rgba(255,255,255,0.1); }
+    .btn-reset { background: transparent; border: 1px solid var(--border-color); color: var(--text-muted); padding: 16px; border-radius: 14px; font-size: 1rem; font-weight: 600; cursor: pointer; transition: all 0.2s; }
+    .btn-reset:hover { border-color: var(--text-muted); color: #fff; }
+
+    /* 애니메이션 Keyframes 모음 */
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes wave { 0%, 100% { transform: rotate(0deg); } 50% { transform: rotate(10deg); } }
+  </style>
+</head>
+<body>
+
+  <div class="app-container">
+    <!-- 사이트 헤더 고정 -->
+    <header class="site-header">
+      <a href="../index.html" class="logo">Mind <span>Balance</span></a>
+      <div class="badge-tq">TQ TEST</div>
+    </header>
+    
+    <!-- 프로그레스 바 -->
+    <div class="progress-container"><div id="p-bar" class="progress-bar"></div></div>
+
+    <!-- 1. 인트로 화면 -->
+    <div id="scr-intro" class="screen-intro">
+      <div class="hero-sphere">🗺️</div>
+      <h1>나의 여행 스타일<br>집중 진단 리포트</h1>
+      <p>계획성과 돌발 대응력, 추구하는 도파민의 형태까지!<br>12개의 고정밀 시뮬레이션 문항으로 완벽한 인체공학적 찰떡 여행지를 찾아드립니다.</p>
+      <button class="btn-premium" onclick="startTqTest()">분석 시작하기</button>
+    </div>
+
+    <!-- 2. 퀴즈 플레이 화면 -->
+    <div id="scr-quiz" class="screen-quiz">
+      <div>
+        <div id="q-number" class="q-meta">STAGE 01</div>
+        <div id="q-title" class="q-text">질문을 불러오는 중입니다...</div>
+      </div>
+      <div id="options-box" class="options-group"></div>
+    </div>
+
+    <!-- 3. 매칭 가동 애니메이션 로딩창 -->
+    <div id="scr-loading" class="screen-loading">
+      <div class="spinner"></div>
+      <h3 style="font-weight: 700; margin-bottom: 8px;">알고리즘 연산 및 매칭 중</h3>
+      <p style="color: var(--text-muted); font-size: 0.9rem;">당신의 성향 분산도를 토대로 최적의 여행지를 조합하고 있습니다...</p>
+    </div>
+
+    <!-- 4. 결과 도출 화면 -->
+    <div id="scr-result" class="screen-result">
+      <!-- 이미지 파일 캡처 전용 카드 영역 -->
+      <div id="capture-zone" class="ticket-frame">
+        <div class="res-subtitle">TQ Travel Style Quotient</div>
+        <div id="r-emoji" class="res-emoji">✈️</div>
+        <div id="r-title" class="res-title">결과 타이틀 로딩 실패</div>
+        <div id="r-tags" class="tag-container"></div>
+        
+        <!-- 분석 카드 1 -->
+        <div class="analysis-box">
+          <div class="box-hd">📋 방랑 성향 팩트 폭행 검사 결과</div>
+          <div id="r-desc" class="box-body">상세 설명 분석 문구</div>
+        </div>
+
+        <!-- 분석 카드 2 + 데스티네이션 매칭 -->
+        <div class="dest-card">
+          <div class="dest-hd">🎯 최고의 싱크로율 추천 여행지</div>
+          <div id="r-dest-name" class="dest-name">스위스 인터라켄</div>
+          <div id="r-dest-desc" class="box-body" style="font-size: 0.9rem; color: #e5e7eb;">상세 타겟 매칭 이유</div>
+        </div>
+
+        <!-- 관계성 매칭 -->
+        <div class="analysis-box" style="margin-bottom: 0;">
+          <div class="box-hd">👥 여행 동행 케미스트리</div>
+          <div class="chemistry-row">
+            <div class="chem-cell">
+              <span>🤝 최고의 메이트</span>
+              <strong id="r-best">계획러</strong>
+            </div>
+            <div class="chem-cell">
+              <span>🚨 공항 리턴 파트너</span>
+              <strong id="r-worst">방랑자</strong>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- 제어 하단 버튼즈 -->
+      <div class="btn-group">
+        <button class="btn-premium btn-save" onclick="saveTqReport()">📸 결과 이미지로 파일 저장</button>
+        <button class="btn-reset" onclick="location.reload()">테스트 다시하기</button>
+        <button class="btn-reset" onclick="location.href='../index.html'">메인화면으로 가기</button>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    /*
+      Scoring Matrix 시스템 정의
+      A = 철두철미 분단위 계획러 (Planner)
+      B = 낭만 가득 무계획 노마드 (Nomad)
+      C = 도파민 익스트림 액티비티 뽕뽑러 (Hunter)
+      D = 럭셔리 감성 힐링 호캉스 요정 (Lounger)
+    */
+    const questions = [
+      { q: "오랜만에 찾아온 황금연휴, 여행을 떠나기로 마음먹은 직후 당신의 첫 행동은?", a: [{ text: "일자별 동선, 교통편, 입장권 조기 예매 및 엑셀 뼈대 짜기", type: "A" }, { text: "인스타나 유튜브에서 가고 싶은 명소 짤방 스크랩 및 분위기 서칭", type: "C" }, { text: "숙소와 왕복 항공권만 대충 결제해 두고 일단 안심하기", type: "B" }, { text: "오성급 호텔 스파 패키지나 최고급 풀빌라 공실 위주로 알아보기", type: "D" }] },
+      { q: "공항 혹은 출발역에 도착해야 하는 최적의 타이밍에 대한 당신의 가치관은?", a: [{ text: "면세점 구경, 돌발 변수 차단차 최소 3시간 전 도착이 정석", type: "A" }, { text: "보딩 마감 30분 전 아슬아슬하게 세이프하는 짜릿함 선호", type: "B" }, { text: "라운지 뽕 뽑고 공항 시그니처 포토존에서 사진 찍어야 하니 여유 있게", type: "D" }, { text: "수하물 빨리 부치고 면세 인도장 런쳐 뛰어야 하니 무조건 신속히", type: "C" }] },
+      { q: "여행지 숙소를 선정할 때 절대 포기할 수 없는 당신의 핵심 1순위 스펙은?", a: [{ text: "주요 관광지 및 지하철역과 무조건 인접한 미친 접근성", type: "A" }, { text: "침구류 컨디션, 시티뷰/오션뷰 뷰맛집 및 고급 조식 퀄리티", type: "D" }, { text: "게스트하우스 파티나 현지 분위기를 온전히 느낄 수 있는 이색 숙소", type: "B" }, { text: "숙소는 잠만 자는 곳. 가성비 극대화하고 투어에 돈을 더 쓴다", type: "C" }] },
+      { q: "수개월을 기대했던 초유명 맛집에 도착했는데, 개인 사정으로 임시 휴업 상태라면?", a: [{ text: "뇌 정지 없이 미리 준비해 둔 백업 플랜 B 식당으로 즉시 유턴", type: "A" }, { text: "오히려 좋아! 발길 닿는 대로 옆집 노포 들어가서 뜻밖의 맛 개척", type: "B" }, { text: "여기까지 온 거 포기 못함. 무조건 주변에서 가장 웨이팅 긴 핫플 재탐색", type: "C" }, { text: "체력 배터리 급방전. 웨이팅 없는 쾌적하고 조용한 레스토랑으로 대피", type: "D" }] },
+      { q: "캐리어에 여행 짐을 싸는 당신의 수하물 패키징 아키텍처는?", a: [{ text: "의류 압축팩 소분, 비상약, 멀티탭 구비 등 카테고리별 완벽 수납", type: "A" }, { text: "가서 입고 사진 찍을 이틀에 한 번꼴로 바뀔 화려한 착장 위주 패션쇼", type: "C" }, { text: "여권과 신용카드만 있으면 됨. 출발 직전 대충 구겨 넣고 닫기", type: "B" }, { text: "휴식을 도울 최고급 영양제, 안대, 나만의 실크 잠옷까지 알차게 챙김", type: "D" }] },
+      { q: "여행 둘째 날 아침, 창밖을 보니 예보에 없던 폭우가 쏟아지고 있다면?", a: [{ text: "야외 일정을 실내 박물관이나 복합 쇼핑몰 동선으로 전면 칼수정", type: "A" }, { text: "빗소리 들으며 침대 속에서 넷플릭스 보고 룸서비스 시키기 찬스", type: "D" }, { text: "비 맞는 것도 감성이자 낭만. 우산 쓰고 계획했던 골목길 투어 강행", type: "B" }, { text: "액티비티 취소는 없다. 우비 장착하고 폭우 속 레이싱이나 액션 감행", type: "C" }] },
+      { q: "여행지에서 사진 및 비디오 촬영을 대하는 당신의 스탠스는?", a: [{ text: "인생샷 건질 때까지 구도 바꿔가며 백만 장 찍고 실시간 릴스 업로드", type: "C" }, { text: "풍경이나 랜드마크 위주로 스캔하듯 몇 장 찍고 내 눈과 마음에 저장", type: "B" }, { text: "동선 인증용 스냅샷 몇 개 찍고 다음 장소 이동 스케줄 체크하기", type: "A" }, { text: "최고급 카페나 호텔 풀장에서 가장 우아하고 고급스러운 각도로 한 장", type: "D" }] },
+      { q: "기념품 상점가나 면세점 쇼핑 구역에 입성했을 때 당신의 소비 패턴은?", a: [{ text: "지인들 선물 리스트와 예산 한도 한치의 오차 없이 지키는 칼소비", type: "A" }, { text: "이때 아니면 언제 사? 내 지갑 한도 풀개방, 레어템 무조건 소장", type: "C" }, { text: "나를 위한 명품이나 최고급 로컬 특산품 한두 개에 과감히 플렉스", type: "D" }, { text: "짐 늘어나는 거 딱 질색. 맘에 드는 마그넷 하나 사고 프리패스", type: "B" }] },
+      { q: "하루 2만 보 이상 폭풍 일정을 끝내고 밤 10시 숙소 안, 당신의 상태는?", a: [{ text: "침대 속에 다리 마사지기 기계 박아놓고 반신욕 하며 극락 체험", type: "D" }, { text: "피곤하긴 한데 이대로 잠들긴 아까움. 로컬 펍이나 야시장 2차 원정", type: "C" }, { text: "오늘 영수증 내역 가계부 정리하고 내일 조식 시간 및 동선 최종 재스캔", type: "A" }, { text: "동행이랑 침대에 대충 누워 맥주 캔 까고 의식의 흐름대로 수다 떨기", type: "B" }] },
+      { q: "동행이 갑자기 '야! 우리 내일 일정 다 취소하고 저기 무인도 배 타고 들어가 볼래?' 한다면?", a: [{ text: "밀려오는 극심한 불안감과 스트레스. '안전 검증됐어?' 정색 필터링", type: "A" }, { text: "대박 재밌겠다! 당장 내일 첫 배 시간 알아보고 눈 빛내기", type: "C" }, { text: "무인도 투어는 오바야... 그냥 난 숙소 수영장에서 쉴 테니 너 혼자 다녀와", type: "D" }, { text: "이게 바로 여행의 묘미지! 심장이 요동친다. 당장 고", type: "B" }] },
+      { q: "내가 생각하는 나와 완벽하게 일치하는 인생 최고의 여행 동행 메이트 조건은?", a: [{ text: "군말 없이 시간 약속 잘 지키고 내 가이드와 리드에 잘 따라주는 사람", type: "A" }, { text: "무슨 돌발 상황이 터져도 허허 웃으며 '오히려 좋아' 멘탈 유지하는 사람", type: "B" }, { text: "지치지 않는 에너자이저 체력으로 오픈런과 익스트림 같이 뛰어줄 사람", type: "C" }, { text: "돈 쓸 때 아까워하지 않고 조용하고 쾌적한 힐링 코스 가치관이 맞는 사람", type: "D" }] },
+      { q: "모든 여정을 마치고 한국으로 복귀하는 비행기 안에서 당신의 생각은?", a: [{ text: "내일부터 출근/등교니까 집 가서 빨래 돌리고 가방 정리할 타임라인 계산", type: "A" }, { text: "이번 여행에서 건진 레전드 사진들 보정하면서 다음엔 어디 갈지 행복한 고민", type: "C" }, { text: "여행은 끝났고 이제 현실 복귀라니 우울증 맥스... 당장 사직서 마렵다", type: "D" }, { text: "즐거웠다! 근데 집 나가면 고생이라더니 역시 우리 집 내 침대가 최고다", type: "B" }] }
+    ];
+
+    const results = {
+      A: {
+        title: "인간 구글맵 분단위 컨트롤러", emoji: "📊",
+        keywords: ["#인간네비게이션", "#엑셀마스터", "#플랜B상시대기", "#대장부형가이드"],
+        desc: "당신은 여행지의 모든 변수를 통제하고 예측할 때 짜릿한 쾌감을 느끼는 완벽한 전략가형 여행자입니다. 동선이 꼬이거나 시간이 지체되는 것은 당신의 미학적 기준에 용납되지 않습니다. 당신이 짠 일정표는 거의 여행사 가이드북 수준의 완성도를 자랑합니다.",
+        destName: "독일 프랑크푸르트 & 베를린",
+        destDesc: "철도 배차 시간과 정시성이 과학적으로 딱딱 맞아떨어지는 독일이야말로 당신의 심신 안정에 최고입니다. 분단위 박물관 패스 동선을 완벽히 수행 가능한 최고의 도시입니다.",
+        best: "무조건 따르는 아기새 방랑자", worst: "말 안 듣는 즉흥 도파민 사냥꾼"
+      },
+      B: {
+        title: "낭만 치사량 무계획 프로 보헤미안", emoji: "🌴",
+        keywords: ["#P력100%", "#오히려좋아의인화", "#현지인바이브", "#걸어서세계속으로"],
+        desc: "계획표는 종이 낭비일 뿐, 바람과 발길이 이끄는 대로 움직이는 자유 영혼의 소유자입니다. 예상치 못한 길치 짓을 하거나 낯선 기차역에 버려져도 '이게 여행의 참맛이지!'라며 지나가는 댕댕이랑 사진 찍을 낙천주의 끝판왕입니다.",
+        destName: "라오스 방비엥 & 태국 치앙마이",
+        destDesc: "아무 계획 없이 골목길 카페에 앉아 멍때리거나, 눈앞에 보이는 툭툭이를 잡아타고 이름 모를 계곡으로 떠나도 완벽한 치유가 되는 슬로우 라이프의 성지입니다.",
+        best: "알아서 다 짜주는 인간 구글맵", worst: "숨 막히게 쪼아대는 분단위 컨트롤러"
+      },
+      C: {
+        title: "지치면 사망! 도파민 익스트림 사냥꾼", emoji: "🏃",
+        keywords: ["#체력리스폰", "#인증샷만장", "#오픈런전사", "#뽕뽑기장인"],
+        desc: "여행지 숙소는 오직 '수하물 보관소' 및 '기절용 침대'일 뿐입니다. 해가 뜨기 전 조깅을 시작으로 새벽 야시장 클럽까지 풀코스로 조져야 직성이 풀리는 에너자이저입니다. 인스타 핫플과 액티비티 도장 깨기가 삶의 원동력입니다.",
+        destName: "미국 뉴욕 & 스페인 이비자",
+        destDesc: "24시간 잠들지 않는 도시의 소음과 네온사인, 화려한 뮤지컬과 액티비티, 밤새 열리는 파티가 당신의 심장을 뛰게 만들 타겟 플레이스입니다.",
+        best: "같이 밤새 달릴 에너자이저", worst: "방에만 누워있는 침대 일체형 호캉스족"
+      },
+      D: {
+        title: "자본주의 최고! 럭셔리 호캉스 요정", emoji: "🥂",
+        keywords: ["#호텔밖은위험해", "#뷰맛집컬렉터", "#룸서비스마스터", "#체력조기퇴근"],
+        desc: "많이 돌아다니는 것은 여행이 아니라 '노동'이라고 굳게 믿는 웰빙 휴식가입니다. 최고급 숙소의 하이엔드 침구류와 어메니티, 완벽한 오션뷰를 보며 즐기는 스파와 와인 한 잔이야말로 당신이 여행을 떠나는 유일한 이유입니다.",
+        destName: "인도네시아 발리 & 몰디브",
+        destDesc: "최고급 독채 풀빌라에서 프라이빗 플로팅 조식을 먹으며 에메랄드빛 바다를 바라보는 것, 손가락 하나 까딱 안 해도 되는 지상낙원이 최적입니다.",
+        best: "조용히 힐링하는 호캉스 동지", worst: "새벽 5시에 깨우는 액티비티 전사"
+      }
+    };
+
+    let currentIdx = 0;
+    let scores = { A: 0, B: 0, C: 0, D: 0 };
+
+    function startTqTest() {
+      currentIdx = 0;
+      scores = { A: 0, B: 0, C: 0, D: 0 };
+      document.getElementById('scr-intro').style.display = 'none';
+      document.getElementById('scr-quiz').style.display = 'flex';
+      showQuestion();
+    }
+
+    function showQuestion() {
+      const q = questions[currentIdx];
+      
+      // 상단 프로그레스 바 구동
+      const prg = ((currentIdx + 1) / questions.length) * 100;
+      document.getElementById('p-bar').style.width = prg + '%';
+      
+      // 문제 메타 세팅
+      document.getElementById('q-number').innerText = `STAGE ${String(currentIdx + 1).padStart(2, '0')}`;
+      document.getElementById('q-title').innerText = q.q;
+      
+      const box = document.getElementById('options-box');
+      box.innerHTML = '';
+      
+      q.a.forEach(opt => {
+        const div = document.createElement('div');
+        div.className = 'option-card';
+        div.innerText = opt.text;
+        div.onclick = () => nextStage(opt.type);
+        box.appendChild(div);
+      });
+    }
+
+    function nextStage(type) {
+      scores[type]++;
+      currentIdx++;
+      
+      if(currentIdx < questions.length) {
+        showQuestion();
+      } else {
+        processAlgorithm();
+      }
+    }
+
+    function processAlgorithm() {
+      document.getElementById('scr-quiz').style.display = 'none';
+      document.getElementById('scr-loading').style.display = 'flex';
+      
+      // 1.5초간 연산 애니메이션 홀딩 후 결과 노출
+      setTimeout(() => {
+        document.getElementById('scr-loading').style.display = 'none';
+        document.getElementById('scr-result').style.display = 'flex';
+        renderFinalReport();
+      }, 1500);
+    }
+
+    function renderFinalReport() {
+      const topType = Object.keys(scores).reduce((a, b) => scores[a] > scores[b] ? a : b);
+      const res = results[topType];
+      
+      document.getElementById('r-emoji').innerText = res.emoji;
+      document.getElementById('r-title').innerText = res.title;
+      document.getElementById('r-desc').innerHTML = res.desc;
+      document.getElementById('r-dest-name').innerText = res.destName;
+      document.getElementById('r-dest-desc').innerHTML = res.destDesc;
+      document.getElementById('r-best').innerText = res.best;
+      document.getElementById('r-worst').innerText = res.worst;
+      
+      const tagBox = document.getElementById('r-tags');
+      tagBox.innerHTML = '';
+      res.keywords.forEach(kw => {
+        const span = document.createElement('span');
+        span.className = 'tag-item';
+        span.innerText = kw;
+        tagBox.appendChild(span);
+      });
+    }
+
+    // 프리미엄 결과 티켓 캡처 파일 다운로드 엔진
+    function saveTqReport() {
+      const target = document.getElementById('capture-zone');
+      const btn = document.querySelector('.btn-save');
+      const prevText = btn.innerHTML;
+      
+      btn.innerHTML = "⚡ 고화질 엔진 리포트 인쇄 중...";
+      btn.style.opacity = '0.5';
+      
+      html2canvas(target, {
+        scale: 2.5, // 인스타 업로드용 초고화질 보정 스케일링
+        useCORS: true,
+        backgroundColor: "#0b0f19"
+      }).then(canvas => {
+        const url = canvas.toDataURL("image/png");
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'MindBalance_TQ_여행스타일_진단서.png';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        
+        btn.innerHTML = prevText;
+        btn.style.opacity = '1';
+        alert("✅ TQ 여행 스타일 진단서가 갤러리에 저장되었습니다! 단톡방에 올려 메이트를 찾아보세요.");
+      }).catch(e => {
+        console.error(e);
+        alert("리포트 이미지 저장 도중 오류가 발생했습니다.");
+        btn.innerHTML = prevText;
+        btn.style.opacity = '1';
+      });
+    }
+  </script>
+</body>
+</html>

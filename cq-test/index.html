@@ -1,0 +1,787 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mind Balance — CQ 창의성 지수 테스트</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Gowun+Batang:wght@400;700&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --bg:         #0d0d12;
+      --bg2:        #14141c;
+      --bg3:        #1c1c28;
+      --surface:    #22223a;
+      --border:     rgba(255,255,255,0.08);
+      --border2:    rgba(255,255,255,0.15);
+      --text:       #f0efea;
+      --muted:      #9997a3;
+      --accent:     #c9a96e;
+      --accent2:    #e8c98a;
+      --gold:       #EF9F27;
+      --purple:     #7F77DD;
+      --teal:       #1D9E75;
+      --coral:      #D85A30;
+      --r:          16px;
+      --r2:         24px;
+    }
+
+    html { scroll-behavior: smooth; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'Noto Sans KR', sans-serif;
+      font-weight: 300;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    /* ── HEADER ── */
+    .site-header {
+      position: fixed; top: 0; left: 0; right: 0; z-index: 100;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 18px 32px;
+      background: rgba(13,13,18,0.85);
+      backdrop-filter: blur(12px);
+      border-bottom: 0.5px solid var(--border);
+    }
+    .logo { font-family: 'Gowun Batang', serif; font-size: 18px; color: var(--accent); letter-spacing: 0.05em; text-decoration: none; }
+    .header-tag { font-size: 11px; color: var(--muted); letter-spacing: 0.15em; text-transform: uppercase; }
+
+    /* ── BACKGROUNDS ── */
+    .bg-orbs {
+      position: fixed; inset: 0; pointer-events: none; overflow: hidden; z-index: 0;
+    }
+    .orb {
+      position: absolute; border-radius: 50%;
+      filter: blur(120px);
+      opacity: 0.12;
+      animation: drift 18s ease-in-out infinite alternate;
+    }
+    .orb1 { width: 500px; height: 500px; background: #7F77DD; top: -200px; left: -100px; animation-delay: 0s; }
+    .orb2 { width: 400px; height: 400px; background: #EF9F27; bottom: -150px; right: -100px; animation-delay: -9s; }
+    .orb3 { width: 300px; height: 300px; background: #1D9E75; top: 40%; left: 60%; animation-delay: -4s; }
+    @keyframes drift { from { transform: translate(0,0) scale(1); } to { transform: translate(40px,30px) scale(1.1); } }
+
+    /* ── SCREENS ── */
+    .screen {
+      position: relative; z-index: 1;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      padding: 100px 24px 60px;
+    }
+    .screen.hidden { display: none; }
+
+    /* ── INTRO ── */
+    .intro-wrap { max-width: 640px; text-align: center; }
+    .cq-badge {
+      display: inline-block;
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent); border: 0.5px solid var(--accent);
+      padding: 6px 18px; border-radius: 100px; margin-bottom: 32px;
+    }
+    .intro-title {
+      font-family: 'Gowun Batang', serif;
+      font-size: clamp(36px, 6vw, 64px);
+      line-height: 1.2;
+      margin-bottom: 16px;
+      color: var(--text);
+    }
+    .intro-title em { color: var(--accent2); font-style: normal; }
+    .intro-sub {
+      font-size: 16px; color: var(--muted); line-height: 1.8;
+      margin-bottom: 48px;
+    }
+    .stat-row {
+      display: flex; gap: 24px; justify-content: center;
+      margin-bottom: 48px; flex-wrap: wrap;
+    }
+    .stat-pill {
+      background: var(--bg3); border: 0.5px solid var(--border2);
+      border-radius: 100px; padding: 10px 20px;
+      font-size: 13px; color: var(--muted);
+    }
+    .stat-pill strong { color: var(--text); font-weight: 500; }
+
+    .btn-start {
+      display: inline-flex; align-items: center; gap: 10px;
+      background: var(--accent);
+      color: #0d0d12;
+      font-family: 'Noto Sans KR', sans-serif;
+      font-size: 16px; font-weight: 700;
+      padding: 18px 48px; border-radius: 100px;
+      border: none; cursor: pointer;
+      transition: transform 0.2s, background 0.2s;
+      letter-spacing: 0.05em;
+    }
+    .btn-start:hover { background: var(--accent2); transform: scale(1.04); }
+    .btn-start:active { transform: scale(0.98); }
+    .btn-start .arrow { font-size: 20px; }
+
+    .dimension-preview {
+      display: flex; gap: 12px; justify-content: center; flex-wrap: wrap;
+      margin-top: 40px;
+    }
+    .dim-chip {
+      background: var(--bg3); border: 0.5px solid var(--border);
+      border-radius: 100px; padding: 7px 16px;
+      font-size: 12px; color: var(--muted);
+    }
+
+    /* ── QUIZ ── */
+    .quiz-wrap { max-width: 700px; width: 100%; }
+
+    .progress-bar-wrap {
+      margin-bottom: 40px;
+    }
+    .progress-meta {
+      display: flex; justify-content: space-between;
+      font-size: 12px; color: var(--muted); margin-bottom: 10px;
+    }
+    .progress-track {
+      height: 2px; background: var(--border2); border-radius: 2px; overflow: hidden;
+    }
+    .progress-fill {
+      height: 100%; background: linear-gradient(90deg, var(--purple), var(--gold));
+      border-radius: 2px;
+      transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    .round-label {
+      font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 14px;
+    }
+
+    .question-card {
+      background: var(--bg2); border: 0.5px solid var(--border2);
+      border-radius: var(--r2); padding: 40px;
+      margin-bottom: 24px;
+      animation: cardIn 0.4s cubic-bezier(0.22,1,0.36,1);
+    }
+    @keyframes cardIn { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+
+    .q-emoji { font-size: 40px; margin-bottom: 20px; display: block; }
+    .q-title {
+      font-family: 'Gowun Batang', serif;
+      font-size: clamp(20px, 3vw, 26px);
+      line-height: 1.5; color: var(--text);
+      margin-bottom: 10px;
+    }
+    .q-sub { font-size: 14px; color: var(--muted); line-height: 1.7; margin-bottom: 28px; }
+
+    .options-grid { display: flex; flex-direction: column; gap: 12px; }
+    .option-btn {
+      background: var(--bg3); border: 0.5px solid var(--border);
+      border-radius: var(--r); padding: 18px 20px;
+      text-align: left; cursor: pointer;
+      font-family: 'Noto Sans KR', sans-serif; font-size: 15px; font-weight: 300;
+      color: var(--text); line-height: 1.5;
+      transition: background 0.18s, border-color 0.18s, transform 0.12s;
+      position: relative; overflow: hidden;
+    }
+    .option-btn::before {
+      content: ''; position: absolute; inset: 0;
+      background: var(--purple); opacity: 0;
+      transition: opacity 0.2s;
+    }
+    .option-btn:hover { border-color: var(--border2); transform: translateX(4px); }
+    .option-btn:hover::before { opacity: 0.05; }
+    .option-btn.selected {
+      border-color: var(--accent);
+      background: rgba(201,169,110,0.08);
+    }
+    .option-btn.selected::before { opacity: 0; }
+    .option-letter {
+      display: inline-flex; align-items: center; justify-content: center;
+      width: 24px; height: 24px;
+      background: var(--border); border-radius: 6px;
+      font-size: 12px; font-weight: 500; color: var(--muted);
+      margin-right: 12px; vertical-align: middle;
+      transition: background 0.18s, color 0.18s;
+    }
+    .option-btn.selected .option-letter {
+      background: var(--accent); color: #0d0d12;
+    }
+
+    .quiz-nav {
+      display: flex; justify-content: space-between; align-items: center;
+    }
+    .btn-nav {
+      font-family: 'Noto Sans KR', sans-serif; font-size: 14px;
+      padding: 12px 28px; border-radius: 100px; cursor: pointer;
+      border: 0.5px solid var(--border2);
+      transition: all 0.18s;
+    }
+    .btn-prev { background: transparent; color: var(--muted); }
+    .btn-prev:hover { color: var(--text); border-color: var(--border2); }
+    .btn-next {
+      background: var(--accent); color: #0d0d12; font-weight: 700;
+      border-color: transparent;
+    }
+    .btn-next:hover { background: var(--accent2); }
+    .btn-next:disabled { opacity: 0.3; cursor: not-allowed; transform: none; }
+
+    /* ── LOADING ── */
+    .loading-wrap { text-align: center; }
+    .loading-rings {
+      position: relative; width: 80px; height: 80px; margin: 0 auto 32px;
+    }
+    .ring {
+      position: absolute; inset: 0; border-radius: 50%;
+      border: 1.5px solid transparent;
+      animation: spin 2s linear infinite;
+    }
+    .ring1 { border-top-color: var(--purple); animation-duration: 1.8s; }
+    .ring2 { border-right-color: var(--gold); inset: 10px; animation-duration: 2.4s; animation-direction: reverse; }
+    .ring3 { border-bottom-color: var(--teal); inset: 20px; animation-duration: 1.5s; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .loading-text { font-family: 'Gowun Batang', serif; font-size: 20px; color: var(--muted); }
+    .loading-sub { font-size: 13px; color: var(--muted); opacity: 0.6; margin-top: 8px; animation: pulse 1.5s ease-in-out infinite; }
+    @keyframes pulse { 0%,100% { opacity: 0.4; } 50% { opacity: 0.9; } }
+
+    /* ── RESULT ── */
+    .result-wrap { max-width: 760px; width: 100%; }
+
+    .result-hero {
+      text-align: center; margin-bottom: 48px;
+    }
+    .result-badge {
+      font-size: 56px; margin-bottom: 16px; display: block;
+      animation: popIn 0.6s cubic-bezier(0.34,1.56,0.64,1);
+    }
+    @keyframes popIn { from { transform: scale(0); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .result-type-label {
+      font-size: 12px; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--muted); margin-bottom: 12px;
+    }
+    .result-name {
+      font-family: 'Gowun Batang', serif;
+      font-size: clamp(28px, 5vw, 48px);
+      color: var(--accent2); margin-bottom: 10px;
+    }
+    .result-tagline { font-size: 16px; color: var(--muted); }
+
+    .score-display {
+      display: flex; align-items: baseline; justify-content: center;
+      gap: 6px; margin: 32px 0;
+    }
+    .score-num {
+      font-family: 'Gowun Batang', serif;
+      font-size: 72px; font-weight: 700;
+      color: var(--accent);
+      animation: countUp 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+    @keyframes countUp { from { opacity: 0; transform: translateY(20px); } }
+    .score-unit { font-size: 20px; color: var(--muted); }
+
+    .cards-grid {
+      display: grid; grid-template-columns: 1fr 1fr;
+      gap: 16px; margin-bottom: 24px;
+    }
+    @media (max-width: 560px) { .cards-grid { grid-template-columns: 1fr; } }
+
+    .result-card {
+      background: var(--bg2); border: 0.5px solid var(--border2);
+      border-radius: var(--r2); padding: 28px;
+    }
+    .card-label { font-size: 11px; letter-spacing: 0.15em; text-transform: uppercase; color: var(--muted); margin-bottom: 16px; }
+
+    /* 차원별 바 */
+    .dim-row { margin-bottom: 14px; }
+    .dim-header { display: flex; justify-content: space-between; margin-bottom: 6px; }
+    .dim-name { font-size: 13px; color: var(--text); }
+    .dim-pct { font-size: 12px; color: var(--muted); }
+    .dim-bar { height: 4px; background: var(--border2); border-radius: 4px; overflow: hidden; }
+    .dim-fill {
+      height: 100%; border-radius: 4px;
+      transition: width 1.2s cubic-bezier(0.4,0,0.2,1);
+    }
+
+    /* 설명 */
+    .result-desc {
+      font-size: 15px; line-height: 1.8; color: var(--muted);
+      margin-bottom: 12px;
+    }
+
+    /* 팁 */
+    .tips-list { list-style: none; }
+    .tips-list li {
+      font-size: 13px; color: var(--muted); line-height: 1.7;
+      padding: 8px 0; border-bottom: 0.5px solid var(--border);
+      display: flex; gap: 10px; align-items: flex-start;
+    }
+    .tips-list li:last-child { border-bottom: none; }
+    .tip-dot { color: var(--accent); flex-shrink: 0; margin-top: 2px; }
+
+    /* 강점/약점 */
+    .strength-wrap { display: flex; gap: 12px; flex-wrap: wrap; }
+    .strength-tag {
+      padding: 8px 16px; border-radius: 100px;
+      font-size: 12px; font-weight: 500;
+    }
+    .tag-strong { background: rgba(31,158,117,0.15); color: #5DCAA5; border: 0.5px solid rgba(93,202,165,0.3); }
+    .tag-weak   { background: rgba(216,90,48,0.1); color: #E8997A; border: 0.5px solid rgba(216,90,48,0.25); }
+    .tag-label  { font-size: 10px; text-transform: uppercase; letter-spacing: 0.1em; opacity: 0.7; margin-bottom: 4px; }
+
+    .btn-restart {
+      display: block; width: 100%; text-align: center;
+      background: transparent; border: 0.5px solid var(--border2);
+      color: var(--muted); font-family: 'Noto Sans KR', sans-serif;
+      font-size: 14px; padding: 16px; border-radius: 100px;
+      cursor: pointer; margin-top: 24px;
+      transition: all 0.2s;
+    }
+    .btn-restart:hover { border-color: var(--accent); color: var(--accent); }
+
+    /* share */
+    .share-row { display: flex; gap: 10px; justify-content: center; margin-top: 20px; }
+    .btn-share {
+      background: var(--bg3); border: 0.5px solid var(--border2);
+      color: var(--muted); font-family: 'Noto Sans KR', sans-serif;
+      font-size: 13px; padding: 12px 24px; border-radius: 100px;
+      cursor: pointer; transition: all 0.18s;
+    }
+    .btn-share:hover { border-color: var(--accent2); color: var(--accent2); }
+
+    /* mobile */
+    @media (max-width: 600px) {
+      .site-header { padding: 14px 20px; }
+      .question-card { padding: 24px 20px; margin-top: 10px; }
+      .result-card { padding: 20px; }
+      .score-num { font-size: 52px; }
+      .q-title { font-size: 22px; line-height: 1.45; word-break: keep-all; }
+      .q-sub { font-size: 14px; line-height: 1.6; word-break: keep-all; margin-bottom: 24px; }
+      .option-btn { font-size: 14.5px; padding: 16px; line-height: 1.5; word-break: keep-all; }
+      .intro-title { font-size: 32px; line-height: 1.35; word-break: keep-all; }
+      .intro-sub { font-size: 14.5px; line-height: 1.7; word-break: keep-all; }
+      .result-name { font-size: 28px; word-break: keep-all; }
+      .result-tagline { font-size: 15px; word-break: keep-all; }
+      .result-desc { font-size: 14.5px; line-height: 1.7; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- Header -->
+<header class="site-header">
+  <a href="/index.html" class="logo">Mind Balance</a>
+  <span class="header-tag">CQ Test</span>
+</header>
+
+<!-- Background -->
+<div class="bg-orbs" aria-hidden="true">
+  <div class="orb orb1"></div>
+  <div class="orb orb2"></div>
+  <div class="orb orb3"></div>
+</div>
+
+<!-- ① INTRO SCREEN -->
+<section class="screen" id="screen-intro">
+  <div class="intro-wrap">
+    <div class="cq-badge">New ✦ CQ Test</div>
+    <h1 class="intro-title">
+      당신의 창의성은<br/><em>어디까지</em> 인가요?
+    </h1>
+    <p class="intro-sub">
+      IQ가 논리를, EQ가 감성을 측정한다면<br/>
+      CQ는 당신이 세상을 <strong style="color:var(--text);font-weight:500;">얼마나 다르게 볼 수 있는지</strong> 측정합니다.<br/>
+      12문항 · 약 5분 · 5가지 창의성 차원
+    </p>
+    <div class="stat-row">
+      <span class="stat-pill"><strong>12</strong> 문항</span>
+      <span class="stat-pill"><strong>5</strong>가지 창의성 차원</span>
+      <span class="stat-pill">약 <strong>5</strong>분</span>
+    </div>
+    <button class="btn-start" id="btn-start" onclick="App.start()">
+      테스트 시작하기 <span class="arrow">→</span>
+    </button>
+    <div class="dimension-preview">
+      <span class="dim-chip">🌱 발산적 사고</span>
+      <span class="dim-chip">↗️ 수평적 사고</span>
+      <span class="dim-chip">🔗 원격 연상력</span>
+      <span class="dim-chip">⚡ 적응적 창의성</span>
+      <span class="dim-chip">🎨 표현적 창의성</span>
+    </div>
+  </div>
+</section>
+
+<!-- ② QUIZ SCREEN -->
+<section class="screen hidden" id="screen-quiz">
+  <div class="quiz-wrap">
+    <!-- Progress -->
+    <div class="progress-bar-wrap">
+      <div class="progress-meta">
+        <span id="q-counter">1 / 12</span>
+        <span id="q-dimension"></span>
+      </div>
+      <div class="progress-track">
+        <div class="progress-fill" id="progress-fill" style="width:0%"></div>
+      </div>
+    </div>
+
+    <!-- Round label -->
+    <div class="round-label" id="round-label"></div>
+
+    <!-- Question card -->
+    <div class="question-card" id="question-card">
+      <span class="q-emoji" id="q-emoji"></span>
+      <h2 class="q-title" id="q-title"></h2>
+      <p class="q-sub" id="q-sub"></p>
+      <div class="options-grid" id="options-grid"></div>
+    </div>
+
+    <!-- Nav -->
+    <div class="quiz-nav">
+      <button class="btn-nav btn-prev" id="btn-prev" onclick="App.prevQuestion()">← 이전</button>
+      <button class="btn-nav btn-next" id="btn-next" onclick="App.nextQuestion()" disabled>
+        다음 →
+      </button>
+    </div>
+  </div>
+</section>
+
+<!-- ③ LOADING SCREEN -->
+<section class="screen hidden" id="screen-loading">
+  <div class="loading-wrap">
+    <div class="loading-rings" aria-hidden="true">
+      <div class="ring ring1"></div>
+      <div class="ring ring2"></div>
+      <div class="ring ring3"></div>
+    </div>
+    <p class="loading-text">창의성 지수 분석 중...</p>
+    <p class="loading-sub" id="loading-msg">당신의 패턴을 읽고 있어요</p>
+  </div>
+</section>
+
+<!-- ④ RESULT SCREEN -->
+<section class="screen hidden" id="screen-result">
+  <div class="result-wrap">
+
+    <!-- Hero -->
+    <div class="result-hero">
+      <span class="result-badge" id="res-badge">★</span>
+      <p class="result-type-label">당신의 창의성 유형</p>
+      <h2 class="result-name" id="res-name"></h2>
+      <p class="result-tagline" id="res-tagline"></p>
+    </div>
+
+    <!-- Score -->
+    <div class="score-display">
+      <span class="score-num" id="res-score">0</span>
+      <span class="score-unit">/ 60점</span>
+    </div>
+
+    <div class="cards-grid">
+      <!-- 차원별 분석 -->
+      <div class="result-card">
+        <div class="card-label">5가지 창의성 차원</div>
+        <div id="dim-bars"></div>
+      </div>
+
+      <!-- 강점 / 약점 + 팁 -->
+      <div style="display:flex;flex-direction:column;gap:16px;">
+        <div class="result-card">
+          <div class="card-label">강점 · 성장 영역</div>
+          <div class="strength-wrap" id="strength-wrap"></div>
+        </div>
+        <div class="result-card">
+          <div class="card-label" id="tips-label"></div>
+          <ul class="tips-list" id="tips-list"></ul>
+        </div>
+      </div>
+    </div>
+
+    <!-- 설명 카드 -->
+    <div class="result-card" style="margin-bottom:16px;">
+      <div class="card-label">심층 분석 리포트</div>
+      <p class="result-desc" id="res-desc"></p>
+    </div>
+
+    <div class="cards-grid">
+      <div class="result-card">
+        <div class="card-label">추천 업무/학습 스타일</div>
+        <p class="result-desc" id="res-workstyle" style="font-size:14px;"></p>
+      </div>
+      <div class="result-card">
+        <div class="card-label">최고의 시너지 파트너</div>
+        <p class="result-desc" id="res-partner" style="font-size:14px;"></p>
+      </div>
+    </div>
+
+    <!-- 버튼들 -->
+    <div class="share-row">
+      <button class="btn-share" onclick="App.share()">결과 공유하기</button>
+      <button class="btn-share" onclick="App.goHome()">다른 테스트 보기</button>
+    </div>
+    <button class="btn-restart" onclick="App.restart()">↺ 다시 테스트하기</button>
+  </div>
+</section>
+
+
+<!-- ===== SCRIPTS ===== -->
+<script>
+/* ── 1. DATA ── */
+const CQ_DATA = {
+  meta: { totalQuestions: 12, estimatedMinutes: 5 },
+  questions: [
+    { id:"q1", round:1, dimension:"divergent", emoji:"📎", title:"지금 당장 종이 클립이 10개 있습니다.", subtitle:"이걸로 가장 흥미로운 활용 방법은?", options:[{id:"a",text:"이어 붙여서 목걸이 만들기",score:2},{id:"b",text:"전선 임시 수리에 쓰기",score:3},{id:"c",text:"미니 조각품 설치작품 만들기",score:5},{id:"d",text:"문을 잠그는 열쇠 대용으로 구부리기",score:4}] },
+    { id:"q2", round:1, dimension:"remote", emoji:"☁️", title:"\"구름\"과 가장 어울리지 않을 것 같은 단어는?", subtitle:"가장 멀리 떨어진 연결이 오히려 창의적입니다", options:[{id:"a",text:"비",score:1},{id:"b",text:"공장",score:4},{id:"c",text:"하늘",score:1},{id:"d",text:"배터리",score:5}] },
+    { id:"q3", round:1, dimension:"lateral", emoji:"🛗", title:"어떤 도시에서 건물 엘리베이터가 너무 느리다는 민원이 쏟아졌습니다.", subtitle:"엔지니어 없이 이 문제를 가장 영리하게 해결하는 방법은?", options:[{id:"a",text:"엘리베이터 모터를 교체한다",score:1},{id:"b",text:"엘리베이터 내부에 거울을 설치한다",score:5},{id:"c",text:"층별 운행 분리를 도입한다",score:3},{id:"d",text:"계단 이용 캠페인을 한다",score:2}] },
+    { id:"q4", round:2, dimension:"remote", emoji:"🔗", title:"세 단어의 공통된 연결고리를 찾으세요.", subtitle:"\"시간\" + \"동물\" + \"우주\" — 이 셋을 하나로 묶는 단어는?", options:[{id:"a",text:"과학",score:2},{id:"b",text:"진화",score:5},{id:"c",text:"크기",score:3},{id:"d",text:"영원",score:4}] },
+    { id:"q5", round:2, dimension:"lateral", emoji:"🕯️", title:"불이 꺼진 방 안에 촛불이 있습니다.", subtitle:"성냥은 하나뿐입니다. 난로, 가스레인지, 촛불 중 무엇을 먼저 켜야 할까요?", options:[{id:"a",text:"촛불을 먼저 켠다",score:3},{id:"b",text:"난로를 먼저 켠다",score:2},{id:"c",text:"성냥을 먼저 켠다",score:5},{id:"d",text:"가스레인지를 먼저 켠다",score:2}] },
+    { id:"q6", round:2, dimension:"divergent", emoji:"📚", title:"당신이 도서관 관장이 되었습니다.", subtitle:"책을 전혀 안 읽는 청소년들을 끌어들이는 가장 혁신적인 방법은?", options:[{id:"a",text:"인기 유튜버와 콜라보 북클럽 운영",score:4},{id:"b",text:"게임처럼 독서 포인트 시스템 도입",score:3},{id:"c",text:"도서관 일부를 방탈출 게임 공간으로 개조",score:5},{id:"d",text:"무료 와이파이와 좌석 예약 앱 제공",score:2}] },
+    { id:"q7", round:3, dimension:"adaptive", emoji:"⚡", title:"당신 회사가 갑자기 경쟁사에 주요 제품을 베낍니다.", subtitle:"위기를 기회로 바꾸는 가장 창의적인 반응은?", options:[{id:"a",text:"법적 대응을 즉각 시작한다",score:1},{id:"b",text:"\"원조입니다\" 마케팅으로 역이용한다",score:5},{id:"c",text:"더 빠르게 다음 버전을 출시한다",score:4},{id:"d",text:"가격을 낮춰 점유율을 지킨다",score:2}] },
+    { id:"q8", round:3, dimension:"expressive", emoji:"🎨", title:"당신이 느끼는 '월요일 아침'을 색깔로 표현하면?", subtitle:"정답은 없습니다 — 가장 솔직한 직관을 고르세요", options:[{id:"a",text:"회색 (무겁고 흐릿한 느낌)",score:2},{id:"b",text:"짙은 남색 (아직 깨지 않은 밤)",score:4},{id:"c",text:"탁한 노랑 (억지로 켜진 형광등)",score:5},{id:"d",text:"선명한 파랑 (오히려 신선한 시작)",score:3}] },
+    { id:"q9", round:3, dimension:"remote", emoji:"🧊", title:"빙산과 아이스크림의 공통점을 최대한 많이 찾는다면?", subtitle:"가장 많이 연결한 사람이 창의적입니다. 몇 가지가 떠올랐나요?", options:[{id:"a",text:"1~2가지 (색깔이 비슷하다, 차갑다)",score:1},{id:"b",text:"3~4가지 (+녹는다, 물이 된다)",score:3},{id:"c",text:"5~7가지 (+보이지 않는 부분이 크다, 형태가 변한다)",score:4},{id:"d",text:"8가지 이상 (게다가 여름과 어울린다...)",score:5}] },
+    { id:"q10", round:4, dimension:"adaptive", emoji:"🏝️", title:"섬에 혼자 남겨졌는데 스마트폰 배터리가 5%입니다.", subtitle:"구조 신호를 보내는 가장 창의적인 방법은?", options:[{id:"a",text:"SNS에 위치 정보 올리기",score:2},{id:"b",text:"배터리를 아끼며 SOS 문자 보내기",score:3},{id:"c",text:"카메라 플래시로 모스 신호 보내기",score:5},{id:"d",text:"지도 앱으로 탈출 경로 찾기",score:4}] },
+    { id:"q11", round:4, dimension:"lateral", emoji:"🔄", title:"\"실패\"를 다르게 정의한다면?", subtitle:"이 중에서 가장 창의적이고 유용한 재정의는 무엇일까요?", options:[{id:"a",text:"아직 완성되지 않은 성공",score:3},{id:"b",text:"다음에 무엇을 하지 말아야 할지 알려주는 지도",score:5},{id:"c",text:"배움의 기회",score:2},{id:"d",text:"한계를 발견한 순간",score:4}] },
+    { id:"q12", round:4, dimension:"expressive", emoji:"✍️", title:"당신이 책을 쓴다면 어떤 첫 문장으로 시작하고 싶나요?", subtitle:"가장 강렬하고 독특한 오프닝을 고르세요", options:[{id:"a",text:"\"이 이야기는 끝에서부터 시작된다.\"",score:4},{id:"b",text:"\"나는 태어나기 전의 일을 기억한다.\"",score:5},{id:"c",text:"\"그날 날씨는 모든 것을 예고하고 있었다.\"",score:2},{id:"d",text:"\"세상에는 두 종류의 사람이 있다.\"",score:3}] }
+  ],
+  resultTypes: [
+    { id:"spark",    minScore:12, maxScore:24, label:"잠재된 불꽃 ✦", tagline:"창의력이 깊이 잠들어 있어요", badge:"⟡", color:"#B4B2A9", description:"당신의 창의성은 아직 깨어나는 중입니다. 논리적이고 안정적인 사고를 선호하지만, 숨겨진 창의적 불꽃은 분명히 존재합니다. 익숙한 루틴에서 벗어나 의도적으로 낯선 경험에 노출될수록, 당신 안에 내재된 창의력이 폭발적으로 피어날 수 있습니다. 정해진 틀을 깨는 작은 시도부터 시작해보세요.", workStyle:"체계적이고 예측 가능한 환경에서 효율성을 발휘하며, 가이드라인이 명확할 때 가장 안정적으로 성과를 냅니다.", bestPartner:"다양한 아이디어를 거침없이 쏟아내는 '비전너리 ★' 유형과 함께하면 상호 보완적인 시너지를 얻을 수 있습니다.", tipTitle:"이런 활동을 추천해요", tips:["매일 하나씩 전혀 다른 길로 출퇴근하기","백색소음 대신 낯선 나라의 라디오 틀어놓기","익숙한 물건을 10가지 다른 용도로 써보기"] },
+    { id:"explorer", minScore:25, maxScore:36, label:"호기심 탐험가 ◈", tagline:"관찰하고 연결하는 능력이 뛰어나요", badge:"◈", color:"#1D9E75", description:"당신은 세상을 넓게 보고 다양한 가능성을 탐색하는 능력을 가졌습니다. 새로운 지식에 대한 흡수력이 빠르고, 서로 다른 정보들을 엮어내는 기초적인 감각이 훌륭합니다. 일상적인 아이디어에 그치지 않고, 조금 더 대담하고 과감한 상상을 시도한다면 한 차원 높은 혁신을 만들어낼 잠재력이 큽니다.", workStyle:"다양한 분야의 지식을 통합하는 제너럴리스트 성향이 강하며, 호기심을 자극하는 프로젝트에서 높은 집중력을 보입니다.", bestPartner:"아이디어를 현실적인 구조로 구체화해줄 '연결의 마법사 ✶' 유형이 좋은 길잡이가 될 수 있습니다.", tipTitle:"다음 레벨로 가는 팁", tips:["'그래서 어쩌라고?'를 다섯 번 반복해서 아이디어 깊이 파기","전혀 다른 분야의 책 3권 동시에 읽기","주변 사람에게 엉뚱한 질문을 하루 1번씩 던지기"] },
+    { id:"connector",minScore:37, maxScore:48, label:"연결의 마법사 ✶", tagline:"남들이 못 보는 패턴을 발견해요", badge:"✶", color:"#7F77DD", description:"당신은 전혀 관계없어 보이는 것들 사이에서 보이지 않는 연결고리를 찾아내는 탁월한 직관을 가졌습니다. 복잡한 문제를 다각도에서 재해석하는 능력이 뛰어나며, 이는 혁신과 창의적 문제해결의 핵심입니다. 당신의 번뜩이는 통찰을 구체적인 행동과 결과물로 옮기는 실행력만 더해진다면 대체 불가능한 역량을 발휘할 것입니다.", workStyle:"복잡하게 얽힌 문제를 분석하고 새로운 관점의 해결책을 제시하는 브레인스토밍 리더 역할에 최적화되어 있습니다.", bestPartner:"통찰력을 바탕으로 현실적인 실행 플랜을 짜줄 수 있는 전략적 사고를 가진 동료가 큰 힘이 됩니다.", tipTitle:"당신의 강점을 더 키우려면", tips:["매주 하나의 미친 아이디어를 종이에 끝까지 전개해보기","서로 다른 두 산업의 전문가와 대화하기","창의성 일기: 자기 전 오늘 본 것 3개를 연결하기"] },
+    { id:"visionary",minScore:49, maxScore:60, label:"비전너리 ★",   tagline:"세상을 다르게 보는 특별한 렌즈를 가졌어요", badge:"★", color:"#EF9F27", description:"당신의 창의성은 타고난 수준이며, 세상을 바라보는 고유한 렌즈를 장착하고 있습니다. 남들이 단순한 현상이나 문제로 치부하는 것에서 거대한 기회를 포착하고, 평범한 일상에서 비범한 가치를 창출해냅니다. 기존의 규칙에 얽매이지 않고 판을 뒤집을 수 있는 혁신가 기질을 갖추었습니다.", workStyle:"기존 시스템을 혁신하거나 무에서 유를 창조하는 개척형 프로젝트에서 누구보다 빛을 발합니다.", bestPartner:"당신의 파격적인 아이디어를 체계적으로 정리하고 현실과 타협점을 찾아줄 '잠재된 불꽃 ✦' 유형의 조력자가 필요할 수 있습니다.", tipTitle:"당신만을 위한 도전", tips:["지금 머릿속에 있는 아이디어를 내일 당장 실행에 옮기기","당신의 창의적 방법론을 주변에 가르쳐주기","30일 창의 챌린지: 매일 새로운 것을 하나 만들기"] }
+  ],
+  dimensionLabels: {
+    divergent:  { label:"발산적 사고",   icon:"🌱", barColor:"#1D9E75" },
+    lateral:    { label:"수평적 사고",   icon:"↗️", barColor:"#7F77DD" },
+    remote:     { label:"원격 연상력",   icon:"🔗", barColor:"#EF9F27" },
+    adaptive:   { label:"적응적 창의성", icon:"⚡", barColor:"#D85A30" },
+    expressive: { label:"표현적 창의성", icon:"🎨", barColor:"#5DCAA5" }
+  },
+  roundLabels: { 1:"Round 1 · 워밍업", 2:"Round 2 · 연상 & 관점", 3:"Round 3 · 깊은 창의성", 4:"Round 4 · 파이널 챌린지" }
+};
+
+/* ── 2. ENGINE ── */
+const CQEngine = {
+  scoreAll(questions, answers) {
+    const qScores = questions.map(q => {
+      const opt = q.options.find(o => o.id === answers[q.id]);
+      return { questionId: q.id, dimension: q.dimension, score: opt?.score ?? 0, maxScore: Math.max(...q.options.map(o => o.score)) };
+    });
+    const totalScore = qScores.reduce((s, q) => s + q.score, 0);
+    const dimScores = {};
+    for (const s of qScores) {
+      if (!dimScores[s.dimension]) dimScores[s.dimension] = { score:0, maxScore:0 };
+      dimScores[s.dimension].score    += s.score;
+      dimScores[s.dimension].maxScore += s.maxScore;
+    }
+    const dimPct = {};
+    for (const [d, v] of Object.entries(dimScores)) dimPct[d] = Math.round((v.score / v.maxScore) * 100);
+    return { totalScore, dimPct };
+  },
+  getResultType(score) {
+    return CQ_DATA.resultTypes.find(r => score >= r.minScore && score <= r.maxScore) ?? CQ_DATA.resultTypes[CQ_DATA.resultTypes.length - 1];
+  },
+  getTopDimensions(dimPct) {
+    const sorted = Object.entries(dimPct).sort((a,b) => b[1] - a[1]);
+    return { strongest: sorted[0]?.[0], weakest: sorted[sorted.length-1]?.[0] };
+  }
+};
+
+/* ── 3. STATE ── */
+const State = {
+  currentIndex: 0,
+  answers: {},
+  questions: CQ_DATA.questions
+};
+
+/* ── 4. UI HELPERS ── */
+function $(id) { return document.getElementById(id); }
+
+function showScreen(id) {
+  ['intro','quiz','loading','result'].forEach(s => {
+    $(`screen-${s}`).classList.toggle('hidden', s !== id);
+  });
+}
+
+const ROUND_COLORS = { 1:"#7F77DD", 2:"#1D9E75", 3:"#EF9F27", 4:"#D85A30" };
+
+function renderQuestion(index) {
+  const q = State.questions[index];
+  const total = State.questions.length;
+
+  // progress
+  $('q-counter').textContent = `${index + 1} / ${total}`;
+  $('q-dimension').textContent = CQ_DATA.dimensionLabels[q.dimension]?.label ?? '';
+  $('progress-fill').style.width = `${((index + 1) / total) * 100}%`;
+  $('round-label').textContent = CQ_DATA.roundLabels[q.round] ?? '';
+
+  // question content
+  $('q-emoji').textContent = q.emoji;
+  $('q-title').textContent = q.title;
+  $('q-sub').textContent   = q.subtitle;
+
+  // re-animate card
+  const card = $('question-card');
+  card.style.animation = 'none';
+  card.offsetHeight; // reflow
+  card.style.animation = '';
+
+  // options
+  const grid = $('options-grid');
+  grid.innerHTML = '';
+  q.options.forEach(opt => {
+    const btn = document.createElement('button');
+    btn.className = 'option-btn' + (State.answers[q.id] === opt.id ? ' selected' : '');
+    btn.innerHTML = `<span class="option-letter">${opt.id.toUpperCase()}</span>${opt.text}`;
+    btn.onclick = () => selectOption(q.id, opt.id);
+    grid.appendChild(btn);
+  });
+
+  $('btn-prev').style.visibility = index === 0 ? 'hidden' : 'visible';
+  $('btn-next').textContent = index === total - 1 ? '결과 보기 →' : '다음 →';
+  $('btn-next').disabled = !State.answers[q.id];
+}
+
+function selectOption(questionId, optionId) {
+  State.answers[questionId] = optionId;
+  const q = State.questions[State.currentIndex];
+  document.querySelectorAll('.option-btn').forEach((btn, i) => {
+    btn.classList.toggle('selected', q.options[i].id === optionId);
+  });
+  $('btn-next').disabled = false;
+}
+
+/* ── 5. APP CONTROLLER ── */
+const App = {
+  start() {
+    State.currentIndex = 0;
+    State.answers = {};
+    showScreen('quiz');
+    renderQuestion(0);
+  },
+
+  nextQuestion() {
+    const q = State.questions[State.currentIndex];
+    if (!State.answers[q.id]) return;
+    if (State.currentIndex === State.questions.length - 1) {
+      App.showResult();
+    } else {
+      State.currentIndex++;
+      renderQuestion(State.currentIndex);
+    }
+  },
+
+  prevQuestion() {
+    if (State.currentIndex > 0) {
+      State.currentIndex--;
+      renderQuestion(State.currentIndex);
+    }
+  },
+
+  showResult() {
+    showScreen('loading');
+    const msgs = ['당신의 패턴을 읽고 있어요', '창의성 지수를 계산하는 중...', '차원별 분석을 완성하고 있어요', '당신만의 리포트를 작성하는 중...'];
+    let mi = 0;
+    const iv = setInterval(() => { $('loading-msg').textContent = msgs[++mi % msgs.length]; }, 900);
+    setTimeout(() => {
+      clearInterval(iv);
+      App.renderResult();
+    }, 2800);
+  },
+
+  renderResult() {
+    const { totalScore, dimPct } = CQEngine.scoreAll(State.questions, State.answers);
+    const type   = CQEngine.getResultType(totalScore);
+    const { strongest, weakest } = CQEngine.getTopDimensions(dimPct);
+
+    // hero
+    $('res-badge').textContent   = type.badge;
+    $('res-name').textContent    = type.label;
+    $('res-tagline').textContent = type.tagline;
+    $('res-score').textContent   = totalScore;
+    $('res-desc').textContent    = type.description;
+    $('res-workstyle').textContent = type.workStyle;
+    $('res-partner').textContent = type.bestPartner;
+
+    // dimension bars
+    const barsEl = $('dim-bars');
+    barsEl.innerHTML = '';
+    for (const [dim, pct] of Object.entries(dimPct)) {
+      const info = CQ_DATA.dimensionLabels[dim];
+      barsEl.innerHTML += `
+        <div class="dim-row">
+          <div class="dim-header">
+            <span class="dim-name">${info.icon} ${info.label}</span>
+            <span class="dim-pct">${pct}%</span>
+          </div>
+          <div class="dim-bar">
+            <div class="dim-fill" style="width:0%;background:${info.barColor}" data-width="${pct}"></div>
+          </div>
+        </div>`;
+    }
+
+    // tips
+    $('tips-label').textContent = type.tipTitle;
+    const tipsEl = $('tips-list');
+    tipsEl.innerHTML = type.tips.map(t => `<li><span class="tip-dot">◆</span>${t}</li>`).join('');
+
+    // strengths
+    const strWrap = $('strength-wrap');
+    if (strongest && weakest) {
+      const sLabel = CQ_DATA.dimensionLabels[strongest];
+      const wLabel = CQ_DATA.dimensionLabels[weakest];
+      strWrap.innerHTML = `
+        <div>
+          <div class="tag-label" style="color:var(--muted);font-size:10px;margin-bottom:4px;">최강점</div>
+          <span class="strength-tag tag-strong">${sLabel.icon} ${sLabel.label}</span>
+        </div>
+        <div>
+          <div class="tag-label" style="color:var(--muted);font-size:10px;margin-bottom:4px;">성장 영역</div>
+          <span class="strength-tag tag-weak">${wLabel.icon} ${wLabel.label}</span>
+        </div>`;
+    }
+
+    showScreen('result');
+
+    // animate bars after render
+    requestAnimationFrame(() => {
+      setTimeout(() => {
+        document.querySelectorAll('.dim-fill').forEach(el => {
+          el.style.width = el.dataset.width + '%';
+        });
+      }, 100);
+    });
+  },
+
+  share() {
+    const url = window.location.href;
+    if (navigator.share) {
+      navigator.share({ title: 'CQ 창의성 테스트 결과', url });
+    } else if (navigator.clipboard) {
+      navigator.clipboard.writeText(url).then(() => alert('링크가 복사되었습니다!'));
+    }
+  },
+
+  goHome() {
+    window.location.href = '/index.html';
+  },
+
+  restart() {
+    App.start();
+  }
+};
+</script>
+
+<!-- Mind Balance 공통 모듈 연동 -->
+<script type="module">
+  import { initAuth } from '../js/core/auth.js';
+  import { initTheme } from '../js/core/theme.js';
+  
+  document.addEventListener('DOMContentLoaded', () => {
+    initAuth();
+    initTheme();
+    // CQ 테스트의 테마 호환성을 위한 처리 (CQ 자체 변수를 포털 테마에 동기화할 수 있는 여지 확보)
+    const portalThemeBtn = document.getElementById('themeToggleBtn');
+    if (portalThemeBtn) {
+       // 버튼 연동 로직
+    }
+  });
+</script>
+</body>
+</html>

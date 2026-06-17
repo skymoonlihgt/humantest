@@ -1,0 +1,1205 @@
+<!DOCTYPE html>
+<html lang="ko" data-theme="dark">
+<head>
+  <meta charset="UTF-8"/>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0,maximum-scale=1.0"/>
+  <title>DQ 수면·꿈 유형 테스트 — Mind Balance</title>
+  <meta name="description" content="수면 습관과 꿈의 패턴으로 무의식 성향을 분석합니다. 내 꿈이 이런 의미였다고?"/>
+  <meta property="og:title" content="DQ 수면·꿈 유형 테스트"/>
+  <meta property="og:description" content="당신이 꾸는 꿈에 숨겨진 진짜 성격을 분석해드려요 🌙✨"/>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,600;0,700;1,400;1,600&family=Noto+Sans+KR:wght@300;400;500;700&display=swap" rel="stylesheet">
+
+  <script>(function(){document.documentElement.setAttribute('data-theme','dark');})();</script>
+
+  <style>
+    /* =============================================
+       HARNESS DESIGN TOKENS — DQ Dream
+       Tone: 몽환적·딥다크·별빛·달빛 드리프트
+    ============================================= */
+    :root{
+      --midnight:   #080B14;
+      --deep-navy:  #0D1225;
+      --navy:       #131B35;
+      --navy-light: #1C2847;
+
+      --moon:       #E8E0C8;
+      --moon-soft:  #C8C0A8;
+      --moon-dim:   #9890A0;
+
+      --dream-1:    #7B6FA8; /* 보라 */
+      --dream-2:    #4A7BA8; /* 파랑 */
+      --dream-3:    #A87B6F; /* 복숭아 */
+
+      --star:       #FFF8E0;
+      --star-dim:   rgba(255,248,224,0.3);
+
+      --ink-1:  #F0EAE0;
+      --ink-2:  #A89C90;
+      --ink-3:  #6A6070;
+      --ink-4:  #3A3448;
+
+      --bg-page:    var(--midnight);
+      --bg-card:    var(--deep-navy);
+      --bg-surface: var(--navy);
+      --bg-raise:   var(--navy-light);
+
+      --border:     rgba(120,110,160,0.12);
+      --border-mid: rgba(120,110,160,0.22);
+      --border-glow:rgba(123,111,168,0.35);
+
+      --accent:     #7B6FA8;
+      --accent-soft:rgba(123,111,168,0.15);
+      --accent-glow:rgba(123,111,168,0.3);
+
+      --font-display:'Cormorant Garamond',Georgia,serif;
+      --font-body:   'Noto Sans KR',sans-serif;
+
+      --r-sm:6px;--r-md:12px;--r-lg:18px;--r-xl:24px;--r-pill:999px;
+      --ease-out:cubic-bezier(0.16,1,0.3,1);
+      --ease-bounce:cubic-bezier(0.34,1.56,0.64,1);
+      --dur-fast:160ms;--dur-mid:280ms;
+      --max-w:520px;
+    }
+
+    *,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+    html{font-size:16px;height:100%}
+    body{
+      font-family:var(--font-body);
+      background:var(--bg-page);
+      color:var(--ink-1);
+      min-height:100vh;
+      display:flex;flex-direction:column;align-items:center;
+      -webkit-font-smoothing:antialiased;
+      overflow-x:hidden;
+    }
+    button{font-family:inherit;cursor:pointer;border:none;background:none}
+    a{color:inherit;text-decoration:none}
+
+    /* ─── 별 배경 Canvas ─── */
+    #starCanvas{
+      position:fixed;inset:0;
+      pointer-events:none;z-index:0;
+      opacity:0.6;
+    }
+
+    /* ─── 공통 레이어 ─── */
+    .site-header,main,.screen{position:relative;z-index:1}
+
+    /* =============================================
+       SITE HEADER
+    ============================================= */
+    .site-header{
+      width:100%;
+      background:rgba(8,11,20,0.85);
+      border-bottom:0.5px solid var(--border-mid);
+      position:sticky;top:0;z-index:100;
+      backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+    }
+    .header-inner{
+      max-width:var(--max-w);margin:0 auto;
+      padding:0 1.25rem;height:54px;
+      display:flex;align-items:center;justify-content:space-between;
+    }
+    .logo{
+      font-family:var(--font-display);font-size:1.2rem;font-weight:600;
+      color:var(--moon);letter-spacing:0.02em;
+    }
+    .logo em{font-style:italic;color:var(--dream-1)}
+    .header-actions{display:flex;gap:0.5rem;align-items:center}
+    .btn-theme{
+      width:34px;height:34px;border-radius:50%;
+      border:0.5px solid var(--border-mid);background:var(--bg-card);
+      display:flex;align-items:center;justify-content:center;font-size:0.9rem;
+      transition:transform var(--dur-fast);
+    }
+    .btn-theme:hover{transform:rotate(20deg)}
+    .btn-home{
+      font-size:0.775rem;color:var(--ink-3);
+      border:0.5px solid var(--border);border-radius:var(--r-pill);
+      padding:4px 12px;transition:all var(--dur-fast);
+    }
+    .btn-home:hover{color:var(--dream-1);border-color:var(--dream-1)}
+
+    /* =============================================
+       SCREEN SYSTEM
+    ============================================= */
+    .screen{
+      width:100%;max-width:var(--max-w);
+      min-height:calc(100vh - 54px);
+      display:none;flex-direction:column;
+      align-items:stretch;
+    }
+    .screen.active{display:flex}
+
+    /* =============================================
+       SCREEN 1: INTRO
+    ============================================= */
+    #screen-intro{
+      padding:2rem 1.25rem 3rem;
+      justify-content:flex-end;
+      position:relative;overflow:hidden;
+    }
+
+    /* 달 장식 */
+    .moon-deco{
+      position:absolute;
+      top:4vh;left:50%;transform:translateX(-50%);
+      width:160px;height:160px;
+      border-radius:50%;
+      background:radial-gradient(circle at 38% 38%,
+        rgba(248,244,224,0.9) 0%,
+        rgba(220,210,180,0.7) 35%,
+        rgba(180,170,150,0.3) 65%,
+        transparent 100%
+      );
+      box-shadow:
+        0 0 60px rgba(230,220,190,0.15),
+        0 0 120px rgba(230,220,190,0.08);
+      animation:moonGlow 4s ease-in-out infinite;
+    }
+    @keyframes moonGlow{
+      0%,100%{box-shadow:0 0 60px rgba(230,220,190,0.15),0 0 120px rgba(230,220,190,0.08)}
+      50%{box-shadow:0 0 80px rgba(230,220,190,0.22),0 0 160px rgba(230,220,190,0.12)}
+    }
+    .moon-crater{
+      position:absolute;border-radius:50%;
+      background:rgba(0,0,0,0.06);
+    }
+
+    /* 별자리 선 SVG */
+    .constellation{
+      position:absolute;top:0;left:0;width:100%;height:40vh;
+      pointer-events:none;opacity:0.3;
+    }
+
+    /* 떠다니는 꿈 아이콘들 */
+    .float-icon{
+      position:absolute;font-size:1.5rem;
+      animation:floatDrift var(--dur,6s) ease-in-out infinite;
+      opacity:0.4;pointer-events:none;
+    }
+    @keyframes floatDrift{
+      0%,100%{transform:translateY(0) rotate(0deg)}
+      33%{transform:translateY(-12px) rotate(5deg)}
+      66%{transform:translateY(6px) rotate(-3deg)}
+    }
+
+    /* 인트로 카드 */
+    .intro-panel{
+      background:rgba(13,18,37,0.85);
+      border:0.5px solid var(--border-glow);
+      border-radius:var(--r-xl);
+      padding:2rem 1.75rem;
+      backdrop-filter:blur(20px);
+      box-shadow:0 -2px 0 rgba(123,111,168,0.2), 0 20px 60px rgba(0,0,0,0.5);
+      animation:panelRise 0.9s var(--ease-out) 0.3s both;
+    }
+    @keyframes panelRise{
+      from{opacity:0;transform:translateY(50px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .dq-badge{
+      display:inline-flex;align-items:center;gap:5px;
+      background:var(--accent-soft);border:0.5px solid var(--border-glow);
+      border-radius:var(--r-pill);padding:3px 12px;
+      font-size:0.68rem;font-weight:700;color:var(--dream-1);
+      letter-spacing:0.08em;text-transform:uppercase;margin-bottom:1rem;
+    }
+    .dq-badge-pulse{
+      width:5px;height:5px;border-radius:50%;
+      background:var(--dream-1);
+      animation:dimPulse 2s ease-in-out infinite;
+    }
+    @keyframes dimPulse{0%,100%{opacity:1}50%{opacity:0.2}}
+
+    .intro-title{
+      font-family:var(--font-display);
+      font-size:2rem;font-weight:700;font-style:italic;
+      color:var(--moon);line-height:1.1;
+      letter-spacing:-0.01em;margin-bottom:0.625rem;
+    }
+    .intro-title span{
+      color:var(--dream-1);font-style:normal;
+    }
+    .intro-desc{
+      font-size:0.875rem;color:var(--ink-2);line-height:1.7;margin-bottom:1.375rem;
+    }
+    .intro-meta{
+      display:flex;flex-wrap:wrap;gap:0.75rem;margin-bottom:1.5rem;
+    }
+    .meta-chip{
+      display:flex;align-items:center;gap:4px;
+      font-size:0.75rem;color:var(--ink-3);
+    }
+
+    .btn-start{
+      width:100%;
+      background:linear-gradient(135deg,var(--dream-1),var(--dream-2));
+      color:#fff;
+      font-family:var(--font-display);font-size:1.05rem;font-weight:700;
+      border-radius:var(--r-pill);padding:0.9rem;
+      display:flex;align-items:center;justify-content:center;gap:0.5rem;
+      letter-spacing:0.03em;
+      box-shadow:0 4px 20px var(--accent-glow);
+      transition:transform var(--dur-fast) var(--ease-bounce),box-shadow var(--dur-fast);
+    }
+    .btn-start:hover{transform:translateY(-2px);box-shadow:0 8px 32px var(--accent-glow)}
+    .btn-start:active{transform:scale(0.98)}
+
+    /* =============================================
+       SCREEN 2: TEST
+    ============================================= */
+    #screen-test{
+      padding:1.5rem 1.25rem 2rem;
+      flex-direction:column;
+    }
+
+    .test-header{
+      display:flex;align-items:center;gap:0.75rem;margin-bottom:1.75rem;
+    }
+    .q-num-badge{
+      font-family:var(--font-display);font-size:0.875rem;
+      color:var(--dream-1);background:var(--accent-soft);
+      border:0.5px solid var(--border-glow);
+      border-radius:var(--r-pill);padding:4px 12px;white-space:nowrap;
+      font-weight:600;
+    }
+    .progress-track{
+      flex:1;height:3px;background:var(--border-mid);
+      border-radius:var(--r-pill);overflow:hidden;
+    }
+    .progress-fill{
+      height:100%;
+      background:linear-gradient(90deg,var(--dream-1),var(--dream-2));
+      border-radius:var(--r-pill);
+      transition:width 0.6s var(--ease-out);width:0%;
+    }
+
+    /* 질문 카드 — 꿈 창문 느낌 */
+    .question-card{
+      background:var(--bg-card);
+      border:0.5px solid var(--border-glow);
+      border-radius:var(--r-xl);
+      padding:1.75rem;margin-bottom:1.25rem;
+      position:relative;overflow:hidden;
+      animation:dreamSlide 0.5s var(--ease-out) both;
+    }
+    .question-card::before{
+      content:'';position:absolute;
+      top:-40px;right:-40px;width:120px;height:120px;
+      border-radius:50%;
+      background:radial-gradient(circle,var(--accent-glow) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    @keyframes dreamSlide{
+      from{opacity:0;transform:translateY(16px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+
+    .q-scene{
+      font-size:3.25rem;text-align:center;margin-bottom:1rem;
+      animation:sceneDrift 0.6s var(--ease-bounce) 0.15s both;
+    }
+    @keyframes sceneDrift{
+      from{opacity:0;transform:translateY(12px) scale(0.7)}
+      to{opacity:1;transform:translateY(0) scale(1)}
+    }
+    .q-category{
+      font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;
+      color:var(--dream-1);font-weight:700;margin-bottom:0.5rem;
+    }
+    .q-text{
+      font-family:var(--font-display);
+      font-size:1.25rem;font-weight:700;
+      color:var(--moon);line-height:1.35;letter-spacing:0.01em;
+    }
+
+    /* 옵션 버튼 */
+    .options-list{display:flex;flex-direction:column;gap:0.625rem}
+    .option-btn{
+      background:var(--bg-card);
+      border:0.5px solid var(--border-mid);
+      border-radius:var(--r-lg);
+      padding:0.875rem 1rem;
+      display:flex;align-items:center;gap:0.875rem;
+      text-align:left;
+      transition:all var(--dur-fast) var(--ease-bounce);
+      animation:optFade 0.4s var(--ease-out) both;
+    }
+    .option-btn:nth-child(1){animation-delay:0.04s}
+    .option-btn:nth-child(2){animation-delay:0.09s}
+    .option-btn:nth-child(3){animation-delay:0.14s}
+    .option-btn:nth-child(4){animation-delay:0.19s}
+    @keyframes optFade{
+      from{opacity:0;transform:translateX(-10px)}
+      to{opacity:1;transform:translateX(0)}
+    }
+    .option-btn:hover{
+      border-color:var(--dream-1);
+      background:var(--accent-soft);
+      transform:translateX(4px);
+      box-shadow:0 0 16px var(--accent-glow);
+    }
+    .option-btn:active{transform:scale(0.98)}
+    .option-btn.selected{border-color:var(--dream-1);background:var(--accent-soft)}
+    .option-btn:disabled{opacity:0.45;pointer-events:none}
+    .option-emoji{font-size:1.4rem;flex-shrink:0}
+    .option-text{font-size:0.875rem;color:var(--ink-1);line-height:1.4;font-weight:400}
+
+    /* =============================================
+       SCREEN 3: RESULT
+    ============================================= */
+    #screen-result{
+      flex-direction:column;overflow-y:auto;
+    }
+
+    /* 결과 헤더 — 달빛 무대 */
+    .result-hero{
+      padding:3rem 1.75rem 2rem;
+      background:linear-gradient(180deg,var(--navy) 0%,var(--bg-page) 100%);
+      border-bottom:0.5px solid var(--border-glow);
+      text-align:center;position:relative;overflow:hidden;flex-shrink:0;
+    }
+    .result-hero::before{
+      content:'';position:absolute;
+      top:-40px;left:50%;transform:translateX(-50%);
+      width:300px;height:300px;border-radius:50%;
+      background:radial-gradient(circle,var(--accent-glow) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .result-dq-badge{
+      display:inline-block;background:var(--accent-soft);
+      border:0.5px solid var(--border-glow);
+      border-radius:var(--r-pill);padding:3px 12px;
+      font-size:0.65rem;font-weight:700;color:var(--dream-1);
+      letter-spacing:0.1em;text-transform:uppercase;margin-bottom:0.875rem;
+      position:relative;z-index:1;
+    }
+    .result-emoji{
+      font-size:4rem;display:block;margin-bottom:0.875rem;
+      filter:drop-shadow(0 4px 24px var(--accent-glow));
+      animation:floatResult 3s ease-in-out infinite;
+      position:relative;z-index:1;
+    }
+    @keyframes floatResult{
+      0%,100%{transform:translateY(0)}
+      50%{transform:translateY(-8px)}
+    }
+    .result-type-name{
+      font-family:var(--font-display);
+      font-size:1.75rem;font-weight:700;font-style:italic;
+      color:var(--moon);line-height:1.15;
+      letter-spacing:0.02em;margin-bottom:0.5rem;
+      position:relative;z-index:1;
+    }
+    .result-tagline{
+      font-size:0.875rem;color:var(--ink-2);line-height:1.6;
+      position:relative;z-index:1;
+    }
+
+    /* 결과 바디 */
+    .result-body{
+      padding:1.5rem 1.25rem 2.5rem;
+      display:flex;flex-direction:column;gap:1rem;
+    }
+
+    /* 공통 결과 카드 */
+    .res-card{
+      background:var(--bg-card);
+      border:0.5px solid var(--border-mid);
+      border-radius:var(--r-xl);
+      padding:1.375rem;
+      animation:resCardUp 0.5s var(--ease-out) both;
+    }
+    @keyframes resCardUp{
+      from{opacity:0;transform:translateY(14px)}
+      to{opacity:1;transform:translateY(0)}
+    }
+    .res-card-title{
+      font-size:0.68rem;font-weight:700;
+      letter-spacing:0.1em;text-transform:uppercase;
+      color:var(--ink-3);margin-bottom:0.875rem;
+    }
+
+    /* 꿈 분석 레이더 (CSS 기반) */
+    .dream-spectrum{
+      display:flex;flex-direction:column;gap:0.75rem;
+    }
+    .spec-row{}
+    .spec-header{
+      display:flex;justify-content:space-between;align-items:baseline;
+      margin-bottom:0.3rem;
+    }
+    .spec-label{font-size:0.8rem;font-weight:500;color:var(--ink-1)}
+    .spec-pct{font-size:0.72rem;color:var(--dream-1);font-weight:700}
+    .spec-track{
+      height:6px;background:var(--bg-raise);border-radius:var(--r-pill);overflow:hidden;
+    }
+    .spec-fill{
+      height:100%;border-radius:var(--r-pill);width:0%;
+      transition:width 1.3s var(--ease-out);
+    }
+    .fill-purple{background:linear-gradient(90deg,var(--dream-1),#A090D0)}
+    .fill-blue{background:linear-gradient(90deg,var(--dream-2),#70B0E0)}
+    .fill-peach{background:linear-gradient(90deg,var(--dream-3),#D0A080)}
+    .fill-moon{background:linear-gradient(90deg,#C0B888,var(--moon))}
+    .fill-star{background:linear-gradient(90deg,#C0A840,#FFE080)}
+
+    /* 무의식 분석 텍스트 */
+    .analysis-text{
+      font-size:0.875rem;color:var(--ink-2);line-height:1.82;
+    }
+    .analysis-text strong{color:var(--moon);font-weight:700}
+    .analysis-text .hl{color:var(--dream-1);font-weight:700}
+
+    /* 꿈 특징 칩 */
+    .dream-chips{display:flex;flex-wrap:wrap;gap:0.4rem;margin-top:1rem}
+    .dream-chip{
+      background:var(--accent-soft);border:0.5px solid var(--border-glow);
+      border-radius:var(--r-pill);padding:4px 10px;
+      font-size:0.75rem;color:var(--dream-1);font-weight:500;
+    }
+
+    /* 꿈 해석 카드 — 몽환 스타일 */
+    .dream-meaning-card{
+      background:linear-gradient(135deg,var(--navy) 0%,rgba(19,27,53,0.6) 100%);
+      border:0.5px solid var(--border-glow);
+      border-radius:var(--r-xl);
+      padding:1.5rem;
+      position:relative;overflow:hidden;
+      animation:resCardUp 0.5s var(--ease-out) 0.3s both;
+    }
+    .dream-meaning-card::before{
+      content:'';position:absolute;
+      top:-30px;right:-30px;width:100px;height:100px;border-radius:50%;
+      background:radial-gradient(circle,rgba(123,111,168,0.2) 0%,transparent 70%);
+      pointer-events:none;
+    }
+    .meaning-scene{
+      font-size:2rem;margin-bottom:0.875rem;display:block;
+    }
+    .meaning-title{
+      font-family:var(--font-display);
+      font-size:1rem;font-weight:700;font-style:italic;
+      color:var(--moon);margin-bottom:0.625rem;
+    }
+    .meaning-text{
+      font-size:0.85rem;color:var(--ink-2);line-height:1.75;
+    }
+    .meaning-text strong{color:var(--dream-1)}
+
+    /* 궁합 카드 */
+    .compat-grid{display:grid;grid-template-columns:1fr 1fr;gap:0.625rem}
+    .compat-item{
+      background:var(--bg-surface);border-radius:var(--r-lg);
+      padding:0.875rem;text-align:center;
+    }
+    .compat-emoji{font-size:1.6rem;display:block;margin-bottom:0.3rem}
+    .compat-label{font-size:0.62rem;color:var(--ink-3);margin-bottom:0.2rem}
+    .compat-name{font-size:0.82rem;font-weight:700;color:var(--moon)}
+
+    /* 조언 카드 */
+    .advice-card{
+      background:var(--bg-card);border:0.5px solid var(--border-mid);
+      border-radius:var(--r-xl);padding:1.375rem;
+      animation:resCardUp 0.5s var(--ease-out) 0.45s both;
+    }
+    .advice-list{display:flex;flex-direction:column;gap:0.625rem;margin-top:0.875rem}
+    .advice-item{
+      display:flex;align-items:flex-start;gap:0.75rem;
+      background:var(--bg-surface);border-radius:var(--r-md);
+      padding:0.75rem 0.875rem;
+    }
+    .advice-icon{font-size:1.1rem;flex-shrink:0;margin-top:1px}
+    .advice-text{font-size:0.8rem;color:var(--ink-2);line-height:1.5}
+    .advice-text strong{color:var(--ink-1);font-weight:600}
+
+    /* 공유 버튼 */
+    .share-section{
+      display:flex;flex-direction:column;gap:0.625rem;
+      animation:resCardUp 0.5s var(--ease-out) 0.55s both;
+    }
+    .btn-share{
+      width:100%;
+      background:linear-gradient(135deg,var(--dream-1),var(--dream-2));
+      color:#fff;font-family:var(--font-display);
+      font-size:1rem;font-weight:700;
+      border-radius:var(--r-pill);padding:0.875rem;
+      display:flex;align-items:center;justify-content:center;gap:0.5rem;
+      box-shadow:0 4px 20px var(--accent-glow);
+      transition:transform var(--dur-fast) var(--ease-bounce),box-shadow var(--dur-fast);
+    }
+    .btn-share:hover{transform:translateY(-2px);box-shadow:0 8px 32px var(--accent-glow)}
+    .btn-share:active{transform:scale(0.98)}
+    .btn-retry{
+      width:100%;background:var(--bg-card);
+      border:0.5px solid var(--border-mid);border-radius:var(--r-pill);
+      padding:0.75rem;font-size:0.875rem;color:var(--ink-2);
+      transition:all var(--dur-fast);
+    }
+    .btn-retry:hover{color:var(--moon);border-color:var(--border-glow);background:var(--navy)}
+    .btn-back-home{
+      text-align:center;font-size:0.775rem;color:var(--ink-3);
+      padding:0.5rem;display:block;transition:color var(--dur-fast);
+    }
+    .btn-back-home:hover{color:var(--dream-1)}
+
+    /* 다른 유형 */
+    .types-row{display:flex;gap:0.5rem;overflow-x:auto;padding-bottom:0.5rem;scrollbar-width:none}
+    .types-row::-webkit-scrollbar{display:none}
+    .type-chip{
+      flex-shrink:0;background:var(--bg-card);
+      border:0.5px solid var(--border-mid);
+      border-radius:var(--r-md);
+      padding:0.625rem 0.875rem;text-align:center;min-width:82px;
+    }
+    .type-chip.current{border-color:var(--dream-1);background:var(--accent-soft)}
+    .type-chip-emoji{font-size:1.25rem;display:block;margin-bottom:0.2rem}
+    .type-chip-name{font-size:0.62rem;font-weight:700;color:var(--ink-3)}
+    .type-chip.current .type-chip-name{color:var(--dream-1)}
+
+    /* =============================================
+       LOADING & TOAST
+    ============================================= */
+    .loading-overlay{
+      position:fixed;inset:0;background:rgba(8,11,20,0.95);
+      display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1.25rem;
+      z-index:999;opacity:0;pointer-events:none;transition:opacity 0.3s;
+    }
+    .loading-overlay.show{opacity:1;pointer-events:all}
+    .dream-loader{
+      font-size:3rem;
+      animation:dreamSpin 2s linear infinite;
+    }
+    @keyframes dreamSpin{
+      0%{transform:rotate(0) scale(1)}
+      50%{transform:rotate(180deg) scale(1.2)}
+      100%{transform:rotate(360deg) scale(1)}
+    }
+    .loading-dots{display:flex;gap:6px;align-items:center}
+    .loading-dot{
+      width:6px;height:6px;border-radius:50%;
+      background:var(--dream-1);
+      animation:loadBounce 1.2s ease-in-out infinite;
+    }
+    .loading-dot:nth-child(2){animation-delay:0.2s;background:var(--dream-2)}
+    .loading-dot:nth-child(3){animation-delay:0.4s;background:var(--dream-3)}
+    @keyframes loadBounce{
+      0%,60%,100%{transform:translateY(0)}
+      30%{transform:translateY(-10px)}
+    }
+    .loading-text{font-size:0.85rem;color:var(--ink-2);font-style:italic}
+
+    .toast{
+      position:fixed;bottom:1.5rem;left:50%;
+      transform:translateX(-50%) translateY(20px);
+      background:rgba(19,27,53,0.95);color:var(--moon);
+      border:0.5px solid var(--border-glow);
+      border-radius:var(--r-pill);padding:0.6rem 1.25rem;
+      font-size:0.825rem;z-index:9999;
+      opacity:0;transition:all 0.3s var(--ease-out);
+      pointer-events:none;white-space:nowrap;
+    }
+    .toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  </style>
+</head>
+<body>
+
+  <!-- 별 배경 -->
+  <canvas id="starCanvas"></canvas>
+
+  <!-- SITE HEADER -->
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="../index.html" class="logo">Mind <em>Balance</em></a>
+      <div class="header-actions">
+        <a href="../index.html" class="btn-home">← 홈</a>
+        <button class="btn-theme" id="themeToggleBtn" aria-label="테마 변경">
+          <span id="themeIcon">🌙</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- =============================================
+       SCREEN 1: INTRO
+  ============================================= -->
+  <section id="screen-intro" class="screen active">
+    <!-- 달 -->
+    <div class="moon-deco">
+      <div class="moon-crater" style="width:22px;height:22px;top:35px;left:45px"></div>
+      <div class="moon-crater" style="width:14px;height:14px;top:65px;left:80px"></div>
+      <div class="moon-crater" style="width:10px;height:10px;top:90px;left:40px"></div>
+    </div>
+
+    <!-- 별자리 -->
+    <svg class="constellation" viewBox="0 0 400 200" xmlns="http://www.w3.org/2000/svg" preserveAspectRatio="xMidYMid slice">
+      <g fill="none" stroke="rgba(200,190,230,0.4)" stroke-width="0.8">
+        <line x1="50" y1="80" x2="90" y2="60"/><line x1="90" y1="60" x2="140" y2="90"/>
+        <line x1="140" y1="90" x2="160" y2="50"/><line x1="160" y1="50" x2="200" y2="70"/>
+        <line x1="260" y1="100" x2="300" y2="70"/><line x1="300" y1="70" x2="340" y2="90"/>
+        <line x1="340" y1="90" x2="370" y2="60"/>
+      </g>
+      <g fill="rgba(240,235,210,0.9)">
+        <circle cx="50" cy="80" r="1.8"/><circle cx="90" cy="60" r="2.5"/>
+        <circle cx="140" cy="90" r="1.8"/><circle cx="160" cy="50" r="3"/>
+        <circle cx="200" cy="70" r="1.5"/><circle cx="260" cy="100" r="2"/>
+        <circle cx="300" cy="70" r="2.8"/><circle cx="340" cy="90" r="1.5"/>
+        <circle cx="370" cy="60" r="2.2"/>
+      </g>
+    </svg>
+
+    <!-- 떠다니는 꿈 아이콘 -->
+    <div class="float-icon" style="top:22vh;left:8%;--dur:7s">🌙</div>
+    <div class="float-icon" style="top:30vh;right:10%;--dur:5.5s;animation-delay:-2s">⭐</div>
+    <div class="float-icon" style="top:16vh;right:25%;--dur:8s;animation-delay:-4s">💫</div>
+    <div class="float-icon" style="top:35vh;left:18%;--dur:6.5s;animation-delay:-1s">🌫️</div>
+
+    <div class="intro-panel">
+      <div class="dq-badge">
+        <span class="dq-badge-pulse"></span>
+        DQ Test · 수면 & 꿈 분석
+      </div>
+      <h1 class="intro-title">
+        당신이 꾸는 꿈,<br>
+        <span>숨겨진 의미</span>가 있어요
+      </h1>
+      <p class="intro-desc">
+        수면 습관과 꿈의 패턴으로<br>
+        무의식 속 진짜 당신을 분석합니다.<br>
+        "내 꿈이 이런 의미였어?" 반응 보장 🌙
+      </p>
+      <div class="intro-meta">
+        <div class="meta-chip">✦ 약 3분 소요</div>
+        <div class="meta-chip">✦ 12문항</div>
+        <div class="meta-chip">✦ 6가지 꿈 유형</div>
+      </div>
+      <button class="btn-start" id="btnStart">
+        🌙 잠들기 시작
+      </button>
+    </div>
+  </section>
+
+  <!-- =============================================
+       SCREEN 2: TEST
+  ============================================= -->
+  <section id="screen-test" class="screen">
+    <div class="test-header">
+      <span class="q-num-badge" id="qNum">Q 1 / 12</span>
+      <div class="progress-track">
+        <div class="progress-fill" id="progressFill"></div>
+      </div>
+    </div>
+    <div class="question-card" id="questionCard">
+      <div class="q-scene" id="qScene"></div>
+      <div class="q-category" id="qCategory"></div>
+      <div class="q-text" id="qText"></div>
+    </div>
+    <div class="options-list" id="optionsList"></div>
+  </section>
+
+  <!-- =============================================
+       SCREEN 3: RESULT
+  ============================================= -->
+  <section id="screen-result" class="screen">
+    <div class="result-hero">
+      <div class="result-dq-badge">DQ Type · 수면 & 꿈 분석 결과</div>
+      <span class="result-emoji" id="resultEmoji"></span>
+      <h2 class="result-type-name" id="resultName"></h2>
+      <p class="result-tagline" id="resultTagline"></p>
+    </div>
+    <div class="result-body" id="resultBody"></div>
+  </section>
+
+  <!-- LOADING -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="dream-loader">🌙</div>
+    <div class="loading-dots">
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+      <div class="loading-dot"></div>
+    </div>
+    <div class="loading-text">꿈의 패턴을 분석하는 중...</div>
+  </div>
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <!-- =============================================
+       HARNESS TEST ENGINE
+  ============================================= -->
+  <script>
+  /* ─── 별 배경 Canvas ─── */
+  (function(){
+    const c=document.getElementById('starCanvas');
+    const ctx=c.getContext('2d');
+    let stars=[];
+    function resize(){c.width=window.innerWidth;c.height=window.innerHeight}
+    function initStars(){
+      stars=[];
+      for(let i=0;i<120;i++){
+        stars.push({
+          x:Math.random()*c.width,y:Math.random()*c.height,
+          r:Math.random()*1.5+0.3,
+          a:Math.random(),da:(Math.random()-0.5)*0.008
+        });
+      }
+    }
+    function drawStars(){
+      ctx.clearRect(0,0,c.width,c.height);
+      stars.forEach(s=>{
+        s.a=Math.max(0.05,Math.min(1,s.a+s.da));
+        if(s.a<=0.05||s.a>=1)s.da*=-1;
+        ctx.beginPath();
+        ctx.arc(s.x,s.y,s.r,0,Math.PI*2);
+        ctx.fillStyle=`rgba(240,236,216,${s.a})`;
+        ctx.fill();
+      });
+      requestAnimationFrame(drawStars);
+    }
+    window.addEventListener('resize',()=>{resize();initStars()});
+    resize();initStars();drawStars();
+  })();
+
+  /* ─── 축: [depth(꿈의 깊이), vivid(생생함), emotion(감정적), control(통제감), cosmic(우주적)] ─── */
+  const QUESTIONS=[
+    {
+      scene:"🌙",category:"수면 습관",
+      text:"잠자리에 들기 전 나는 주로?",
+      options:[
+        {e:"📱",t:"스마트폰 스크롤. 보다가 잠든다",           s:[2,2,2,2,2]},
+        {e:"📚",t:"책 읽거나 음악 들으며 천천히",             s:[3,3,3,3,3]},
+        {e:"🧘",t:"명상이나 호흡 정리. 의식적으로 수면 준비", s:[4,3,4,5,4]},
+        {e:"💭",t:"생각이 꼬리를 물다가 자연스럽게",          s:[4,4,5,2,4]},
+      ]
+    },
+    {
+      scene:"⏰",category:"수면 패턴",
+      text:"보통 몇 시에 잠드나요?",
+      options:[
+        {e:"🌅",t:"10~11시. 일찍 자는 편",                   s:[3,3,3,4,3]},
+        {e:"🌙",t:"12~1시. 적당한 올빼미",                   s:[3,3,3,3,3]},
+        {e:"🌃",t:"2~3시. 심야 감성 존재",                   s:[4,4,4,2,4]},
+        {e:"🌄",t:"새벽 4시 이후. 진짜 올빼미",              s:[4,5,5,1,5]},
+      ]
+    },
+    {
+      scene:"💤",category:"꿈의 빈도",
+      text:"꿈을 꾸는 빈도는?",
+      options:[
+        {e:"🌟",t:"매일 밤. 꿈 안 꾸는 날이 없어",           s:[5,5,5,3,5]},
+        {e:"✨",t:"자주. 일주일에 3~4번",                     s:[4,4,4,3,4]},
+        {e:"🌫️",t:"가끔. 꾸는지 모르겠음",                    s:[2,2,2,3,2]},
+        {e:"⬛",t:"거의 못 꿈. 자면 바로 아침",              s:[1,1,1,4,1]},
+      ]
+    },
+    {
+      scene:"🎬",category:"꿈의 선명도",
+      text:"꾸는 꿈은 어떤 느낌?",
+      options:[
+        {e:"🎥",t:"영화처럼 선명. 색깔과 소리도 다 기억",    s:[4,5,4,3,4]},
+        {e:"🌁",t:"흐릿하게 기억. 분위기만 남음",            s:[3,2,3,3,3]},
+        {e:"📸",t:"특정 장면만 선명하게 남음",               s:[3,4,4,3,3]},
+        {e:"🕸️",t:"깨면 다 사라짐. 기억이 없어",             s:[2,1,2,3,2]},
+      ]
+    },
+    {
+      scene:"🌌",category:"꿈의 유형",
+      text:"꿈에서 자주 나타나는 테마는?",
+      options:[
+        {e:"🏃",t:"쫓기거나 도망가는 꿈",                    s:[3,4,5,1,3]},
+        {e:"✈️",t:"날거나 높은 곳에서 떨어지는 꿈",           s:[4,5,3,2,5]},
+        {e:"🔮",t:"이상한 공간·낯선 세계 탐험",              s:[5,5,3,3,5]},
+        {e:"💬",t:"일상 같은 꿈. 현실과 비슷한 상황",        s:[2,3,4,4,2]},
+      ]
+    },
+    {
+      scene:"😰",category:"악몽 경험",
+      text:"악몽을 꾸는 빈도는?",
+      options:[
+        {e:"😱",t:"자주. 식은땀 흘리며 깨는 경우도",         s:[3,5,5,1,3]},
+        {e:"😟",t:"가끔. 잊혀지는 불편한 꿈들",              s:[3,3,4,2,3]},
+        {e:"😌",t:"거의 없음. 주로 평온한 꿈",              s:[3,3,2,4,3]},
+        {e:"🤷",t:"꿈을 거의 안 꿔서 모르겠음",             s:[1,1,2,4,1]},
+      ]
+    },
+    {
+      scene:"🧠",category:"꿈 통제력",
+      text:"꿈속에서 나는?",
+      options:[
+        {e:"🎮",t:"내 의지대로 조종 가능. 루시드 드림 경험",  s:[4,4,3,5,5]},
+        {e:"🌊",t:"흐름에 따라감. 주인공이지만 통제 못 함",   s:[3,4,4,2,3]},
+        {e:"👻",t:"때때로 스스로 꿈이라는 걸 인식",          s:[4,5,3,4,4]},
+        {e:"🎭",t:"완전히 몰입. 현실인지 꿈인지 모름",        s:[4,5,5,1,4]},
+      ]
+    },
+    {
+      scene:"💭",category:"꿈 해석",
+      text:"꿈에서 깨고 나면?",
+      options:[
+        {e:"📖",t:"꿈 일기 적거나 의미를 분석함",             s:[5,4,5,4,5]},
+        {e:"🤔",t:"기억나는 것들을 곱씹어 봄",               s:[4,4,4,3,4]},
+        {e:"🙂",t:"그냥 지나침. 크게 신경 안 씀",            s:[2,2,2,3,2]},
+        {e:"😤",t:"악몽이면 기분 좋지 않음",                 s:[3,3,5,2,3]},
+      ]
+    },
+    {
+      scene:"🌙",category:"수면의 질",
+      text:"아침에 일어났을 때 느낌은?",
+      options:[
+        {e:"⚡",t:"개운! 에너지 가득",                       s:[3,3,2,5,3]},
+        {e:"😴",t:"항상 피곤. 아무리 자도 부족",             s:[3,4,4,2,4]},
+        {e:"😌",t:"보통. 뭔가 꿈의 여운이 남아있음",         s:[4,4,4,3,4]},
+        {e:"🌅",t:"기분에 따라 다름",                        s:[3,3,3,3,3]},
+      ]
+    },
+    {
+      scene:"🔮",category:"수면 의식",
+      text:"잘 자기 위한 나만의 루틴이 있나요?",
+      options:[
+        {e:"🕯️",t:"아로마·조명 등 분위기 세팅",              s:[4,3,4,4,4]},
+        {e:"🎵",t:"특정 음악이나 백색소음 틀기",              s:[3,3,3,3,3]},
+        {e:"📱",t:"특별한 것 없이 그냥 잠",                  s:[2,2,2,2,2]},
+        {e:"🧘",t:"명상 앱이나 ASMR 사용",                   s:[4,3,4,5,4]},
+      ]
+    },
+    {
+      scene:"🌊",category:"꿈의 감정",
+      text:"꿈속의 감정은 주로?",
+      options:[
+        {e:"😨",t:"불안·두려움·긴장이 많음",                 s:[3,4,5,1,3]},
+        {e:"🥹",t:"그리움·슬픔·뭔가 묘한 감동",             s:[4,5,5,2,4]},
+        {e:"🤩",t:"흥분·설렘·신기함",                       s:[4,5,3,4,5]},
+        {e:"😐",t:"꿈인데 감정이 별로 없음",                 s:[2,2,1,4,2]},
+      ]
+    },
+    {
+      scene:"🌠",category:"꿈에 대한 생각",
+      text:"꿈은 어떤 의미를 가진다고 생각해요?",
+      options:[
+        {e:"🔮",t:"무의식의 신호. 반드시 해석할 가치가 있다",  s:[5,4,5,4,5]},
+        {e:"🧠",t:"뇌의 정보 처리 과정. 과학적으로 봄",       s:[3,3,3,5,3]},
+        {e:"🌌",t:"다른 차원 경험일 수도. 신비롭다",          s:[5,5,3,3,5]},
+        {e:"🤷",t:"그냥 꿈. 별 의미 없다고 생각",            s:[1,1,1,4,1]},
+      ]
+    }
+  ];
+
+  /* ─── 결과 유형 ─── */
+  const RESULT_TYPES=[
+    {
+      id:"lucid",emoji:"🔮",
+      name:"루시드 드리머",
+      tagline:"꿈과 현실 경계를 자유롭게 넘나드는 의식의 탐험가",
+      condition:s=>s[3]>=3.8&&s[0]>=3.5,
+      analysis:`당신은 <strong>꿈의 건축가</strong>예요. 꿈속에서 '이건 꿈이야'라고 인식하고, 때로는 직접 꿈의 방향을 바꾸는 능력을 가지고 있어요. <span class="hl">높은 자기 인식과 내면 통제력</span>이 수면 중에도 작동하는 특별한 유형이에요. 현실에서도 메타인지 능력이 뛰어나고, 감정을 관찰하면서 동시에 느끼는 복잡한 내면 세계를 가졌어요.`,
+      tags:["🔮 루시드 드림","🧠 메타인지","🎮 꿈 통제","✨ 높은 자기인식","🌌 의식 탐구"],
+      dreamMeaningScene:"🌌",
+      dreamMeaningTitle:"꿈의 의미: 자유와 통제의 균형",
+      dreamMeaning:`루시드 드리머는 <strong>무의식과 의식이 조화롭게 대화하는 상태</strong>예요. 날아다니는 꿈이 자주 나타난다면, 이는 현실에서의 자유 욕구와 가능성에 대한 믿음을 반영해요. 꿈을 조종하는 것은 실제로 <strong>수면 과학적으로도 증명된 능력</strong>이고, 훈련으로 더 발전시킬 수 있어요.`,
+      advice:[
+        {icon:"📓",text:"<strong>꿈 일기</strong>를 써보세요. 깨자마자 3분 안에 적으면 기억 보존율이 3배 높아져요."},
+        {icon:"🧘",text:"<strong>WILD 기법</strong>(Wake-Initiated Lucid Dreaming)을 탐색해보세요. 의식이 있는 채로 꿈에 진입하는 기술이에요."},
+        {icon:"⏰",text:"<strong>리얼리티 체크</strong> 습관을 들이세요. 낮에 손을 보며 '이게 꿈인가?' 자문하면 꿈속에서도 같은 행동을 하게 돼요."},
+      ],
+      specValues:[85,80,70,90,85],
+      good:{emoji:"🌊",name:"감정 몽상가형"},
+      pair:{emoji:"🌿",name:"자연 힐러형"},
+    },
+    {
+      id:"emotional",emoji:"🌊",
+      name:"감정 몽상가",
+      tagline:"꿈 속에서 가장 솔직한 감정을 만나는 내면 탐험가",
+      condition:s=>s[2]>=4&&s[1]>=4,
+      analysis:`당신의 꿈은 <strong>감정의 드라마</strong>예요. 선명한 색감, 뭉클한 장면, 깨고 나서도 한참 여운이 남는 꿈들. 이건 당신의 <span class="hl">감성 지능(EQ)이 수면 중에도 활발하게 활동</span>한다는 증거예요. 억눌렸던 감정, 무의식 속 바람, 정리되지 않은 인간관계가 꿈을 통해 표면으로 올라오는 타입이에요.`,
+      tags:["🌊 풍부한 감정","🎨 선명한 꿈","💔 무의식 반영","🥹 감성 폭발","🌸 내면 치유"],
+      dreamMeaningScene:"🌸",
+      dreamMeaningTitle:"꿈의 의미: 감정 처리 공장",
+      dreamMeaning:`감정 몽상가에게 꿈은 <strong>감정 정화의 공간</strong>이에요. 현실에서 말 못 했던 것들, 표현 못 했던 감정들이 꿈을 통해 안전하게 처리돼요. 슬프거나 그리운 꿈이 많다면, 실제로는 <strong>감정적으로 매우 풍부하고 깊은 공감 능력</strong>을 가진 사람이에요.`,
+      advice:[
+        {icon:"🌙",text:"<strong>감정 꿈 일기</strong>를 써보세요. '꿈의 내용'보다 '꿈속 감정'을 위주로 기록하면 자기 이해가 깊어져요."},
+        {icon:"🎵",text:"<strong>수면 전 감정 정리</strong>가 꿈의 질을 높여요. 기분 좋은 음악 또는 감사 일기 3줄 쓰기를 시도해보세요."},
+        {icon:"🌿",text:"<strong>악몽 재작성 기법</strong>: 악몽이 반복된다면 깨어 있을 때 그 결말을 해피엔딩으로 바꿔서 다시 상상해보세요."},
+      ],
+      specValues:[80,95,95,55,75],
+      good:{emoji:"🔮",name:"루시드 드리머"},
+      pair:{emoji:"⭐",name:"우주 탐험가형"},
+    },
+    {
+      id:"cosmic",emoji:"⭐",
+      name:"우주 탐험가",
+      tagline:"꿈 속에서 다른 차원과 연결되는 신비로운 존재",
+      condition:s=>s[4]>=4&&s[0]>=3.5,
+      analysis:`당신의 꿈은 <strong>또 다른 우주</strong>예요. 현실에서 불가능한 공간들, 중력 없는 세계, 처음 보는 생명체들—당신의 꿈은 상상력의 한계를 초월해요. <span class="hl">창의성과 직관력이 매우 높은 타입</span>으로, 예술적 감수성과 영적 호기심이 공존해요. 꿈을 단순한 수면 현상이 아닌 특별한 경험으로 여기는 경향이 있어요.`,
+      tags:["⭐ 우주적 꿈","🌌 초월 경험","✨ 창의 직관","🔮 신비 탐구","🎨 몽환 세계"],
+      dreamMeaningScene:"🌌",
+      dreamMeaningTitle:"꿈의 의미: 무한한 가능성의 공간",
+      dreamMeaning:`우주 탐험가의 꿈은 <strong>창의적 잠재력의 발현</strong>이에요. 낯선 세계를 탐험하는 꿈은 현실에서 새로운 것에 대한 갈망을 반영하고, 날아다니는 꿈은 <strong>자유와 가능성에 대한 무한한 믿음</strong>을 의미해요. 많은 예술가와 창작자들이 이 유형에 속해요.`,
+      advice:[
+        {icon:"🎨",text:"<strong>꿈에서 영감 받기</strong>를 시도해보세요. 기발한 꿈의 장면을 그림이나 글로 표현하면 창의력이 증폭돼요."},
+        {icon:"🌙",text:"<strong>수면 전 의도 설정</strong>: 자기 전 '오늘 꿈에서 ○○을 탐험하고 싶다'고 의도를 설정하면 꿈이 바뀌는 경험을 할 수 있어요."},
+        {icon:"📓",text:"<strong>비선형 꿈 일기</strong>를 써보세요. 글보다 마인드맵이나 스케치로 기록하면 더 많이 기억될 수 있어요."},
+      ],
+      specValues:[90,90,75,70,100],
+      good:{emoji:"🌊",name:"감정 몽상가"},
+      pair:{emoji:"🔮",name:"루시드 드리머"},
+    },
+    {
+      id:"nature",emoji:"🌿",
+      name:"자연 힐러",
+      tagline:"꿈 속에서 평온과 치유를 찾는 조용한 영혼",
+      condition:s=>s[3]>=3.5&&s[2]<=3,
+      analysis:`당신의 꿈과 수면은 <strong>회복과 치유의 공간</strong>이에요. 스트레스가 많은 날에도 잠드는 순간만큼은 평화를 찾는 타입이에요. <span class="hl">내면이 안정적이고 감정 소화 능력이 뛰어난</span> 유형으로, 자연 속 장면이나 편안한 공간이 꿈에 자주 등장해요. 주변 사람들에게 안정감을 주는 존재예요.`,
+      tags:["🌿 평온한 꿈","💆 수면 힐링","🌊 감정 안정","🌸 자연 친화","😌 내면 평화"],
+      dreamMeaningScene:"🌊",
+      dreamMeaningTitle:"꿈의 의미: 내면의 평화로운 정원",
+      dreamMeaning:`자연 힐러의 꿈은 <strong>내면의 안정감을 반영</strong>해요. 물, 숲, 따뜻한 빛이 나오는 꿈은 당신이 기본적으로 <strong>삶에 대한 신뢰와 안정감을 가지고 있다</strong>는 신호예요. 이 유형은 수면의 질이 높고 실제 회복 효과도 뛰어난 건강한 수면 패턴을 가진 경우가 많아요.`,
+      advice:[
+        {icon:"🌿",text:"<strong>자연 수면 환경</strong>을 만들어보세요. 식물, 자연광, 자연 소리 등이 꿈의 질을 더 높여줄 수 있어요."},
+        {icon:"🧘",text:"<strong>수면 명상</strong>을 더 깊이 탐구해보세요. 이미 안정적인 수면을 가졌지만, 더 깊은 회복 수면으로 발전할 수 있어요."},
+        {icon:"📓",text:"가끔 꾸는 꿈을 <strong>가볍게 기록</strong>해보세요. 표면 아래의 창의적 잠재력이 숨어있을 수 있어요."},
+      ],
+      specValues:[60,55,45,85,65],
+      good:{emoji:"🔮",name:"루시드 드리머"},
+      pair:{emoji:"⭐",name:"우주 탐험가"},
+    },
+    {
+      id:"shadow",emoji:"🌑",
+      name:"그림자 여행자",
+      tagline:"어둠 속에서 진실을 마주하는 용감한 내면 탐험가",
+      condition:s=>s[2]>=4&&s[3]<=2.5,
+      analysis:`당신의 꿈은 <strong>무의식의 솔직한 거울</strong>이에요. 불안, 긴장, 해결되지 않은 갈등들이 꿈을 통해 날것 그대로 나타나요. 이건 약점이 아니라 <span class="hl">당신이 자신의 내면을 가장 정직하게 마주하고 있다는 증거</span>예요. 심리적으로 매우 감수성이 높고, 표면 아래의 감정들을 처리하는 깊은 능력을 가지고 있어요.`,
+      tags:["🌑 어두운 꿈","😰 악몽 경험","💪 내면 용기","🔦 무의식 탐구","🌅 치유 과정"],
+      dreamMeaningScene:"🌑",
+      dreamMeaningTitle:"꿈의 의미: 용기 있는 내면 직면",
+      dreamMeaning:`그림자 여행자에게 악몽이나 불안한 꿈은 <strong>처리되지 않은 감정의 요청</strong>이에요. 쫓기는 꿈은 현실에서 회피하고 싶은 무언가를 상징하고, 추락하는 꿈은 통제권 상실에 대한 두려움을 반영해요. <strong>이 꿈들을 피하지 않고 마주할 때</strong> 엄청난 자기 성장이 일어나요.`,
+      advice:[
+        {icon:"🕯️",text:"<strong>수면 전 불안 해소</strong>가 중요해요. 걱정 목록을 종이에 적고 '내일 생각하자'라고 물리적으로 내려놓는 의식을 해보세요."},
+        {icon:"🌙",text:"<strong>악몽 친해지기</strong>: 악몽에서 나타나는 대상과 '꿈속에서 대화'를 시도해보세요. 점점 두려움이 줄어들어요."},
+        {icon:"🌅",text:"<strong>새벽 루틴</strong>을 만들어보세요. 악몽 후 5분간 감사한 것 3가지를 떠올리면 뇌가 긍정적 패턴으로 전환돼요."},
+      ],
+      specValues:[70,85,95,30,70],
+      good:{emoji:"🌿",name:"자연 힐러"},
+      pair:{emoji:"🌊",name:"감정 몽상가"},
+    },
+    {
+      id:"void",emoji:"🌫️",
+      name:"공백의 수면자",
+      tagline:"완전한 휴식을 아는 심플한 현실주의자",
+      condition:s=>true,
+      analysis:`당신은 <strong>수면의 순수 기능을 아는 사람</strong>이에요. 꿈 없이 깊이 자고, 아침에 개운하게 일어나는 것—많은 사람이 원하는 이상적인 수면 패턴에 가깝기도 해요. <span class="hl">현실 지향적이고 실용적인 사고방식</span>을 가졌으며, 감정보다 이성이 앞서는 경우가 많아요. 꿈에 의미를 두지 않는 건 매우 건강한 태도일 수도 있어요.`,
+      tags:["🌫️ 꿈 없는 수면","⚡ 개운한 아침","🧠 현실 지향","💤 깊은 수면","🎯 실용 사고"],
+      dreamMeaningScene:"⚡",
+      dreamMeaningTitle:"꿈의 의미: 완전한 회복의 시간",
+      dreamMeaning:`공백의 수면자에게 꿈이 없거나 기억나지 않는 건 <strong>사실 깊은 수면(서파 수면)에 진입했다는 신호</strong>일 수 있어요. 이 단계에서는 신체 회복이 가장 활발하게 일어나요. 다만, 스트레스가 높아지면 숨겨진 꿈들이 표면화될 수 있으니 <strong>감정 관리에 관심을 가져보는 것</strong>도 좋아요.`,
+      advice:[
+        {icon:"🌙",text:"<strong>수면 질 모니터링</strong>을 해보세요. 스마트워치나 앱으로 수면 단계를 체크하면 실제 수면 건강이 보여요."},
+        {icon:"💭",text:"가끔 <strong>자유 연상 글쓰기</strong>를 시도해보세요. 꿈 대신 의식의 흐름을 글로 쓰면 무의식에 접근하는 다른 방법이 돼요."},
+        {icon:"🎨",text:"<strong>창의적 활동</strong>이 잠자는 무의식을 깨울 수 있어요. 그림, 음악, 글쓰기가 꿈꾸는 능력을 활성화해요."},
+      ],
+      specValues:[25,20,30,75,35],
+      good:{emoji:"🌊",name:"감정 몽상가"},
+      pair:{emoji:"🔮",name:"루시드 드리머"},
+    }
+  ];
+
+  /* ─── STATE ─── */
+  const state={currentQ:0,scores:[0,0,0,0,0]};
+  const specLabels=["꿈의 깊이","선명도","감정 강도","통제감","신비로움"];
+  const specColors=["fill-purple","fill-blue","fill-peach","fill-moon","fill-star"];
+
+  /* ─── UTILS ─── */
+  function switchScreen(id){
+    document.querySelectorAll('.screen').forEach(s=>s.classList.remove('active'));
+    document.getElementById(id).classList.add('active');
+    window.scrollTo(0,0);
+  }
+  function showLoading(){document.getElementById('loadingOverlay').classList.add('show')}
+  function hideLoading(){document.getElementById('loadingOverlay').classList.remove('show')}
+  function showToast(msg){
+    const t=document.getElementById('toast');t.textContent=msg;t.classList.add('show');
+    setTimeout(()=>t.classList.remove('show'),2200);
+  }
+  function sleep(ms){return new Promise(r=>setTimeout(r,ms))}
+
+  /* ─── QUESTION ─── */
+  function renderQuestion(i){
+    const q=QUESTIONS[i];
+    document.getElementById('qNum').textContent=`Q ${i+1} / ${QUESTIONS.length}`;
+    document.getElementById('progressFill').style.width=`${(i/QUESTIONS.length)*100}%`;
+    document.getElementById('qScene').textContent=q.scene;
+    document.getElementById('qCategory').textContent=q.category;
+    document.getElementById('qText').textContent=q.text;
+
+    const card=document.getElementById('questionCard');
+    card.style.animation='none';card.offsetHeight;
+    card.style.animation='dreamSlide 0.5s var(--ease-out) both';
+
+    const list=document.getElementById('optionsList');
+    list.innerHTML='';
+    q.options.forEach((opt,idx)=>{
+      const btn=document.createElement('button');
+      btn.className='option-btn';
+      btn.style.animationDelay=`${idx*0.05}s`;
+      btn.innerHTML=`<span class="option-emoji">${opt.e}</span><span class="option-text">${opt.t}</span>`;
+      btn.addEventListener('click',()=>handleAnswer(opt,btn));
+      list.appendChild(btn);
+    });
+  }
+
+  /* ─── ANSWER ─── */
+  async function handleAnswer(opt,btn){
+    document.querySelectorAll('.option-btn').forEach(b=>{b.disabled=true;b.style.opacity='0.45'});
+    btn.classList.add('selected');btn.style.opacity='1';
+    opt.s.forEach((v,i)=>state.scores[i]+=v);
+    state.currentQ++;
+    await sleep(350);
+
+    if(state.currentQ<QUESTIONS.length){
+      renderQuestion(state.currentQ);
+    } else {
+      showLoading();
+      await sleep(2200);
+      hideLoading();
+      showResult();
+    }
+  }
+
+  /* ─── RESULT ─── */
+  function computeResult(){
+    const n=QUESTIONS.length;
+    const avg=state.scores.map(s=>s/n);
+    for(const t of RESULT_TYPES){if(t.condition(avg))return{type:t,avg}}
+    return{type:RESULT_TYPES[5],avg};
+  }
+
+  function showResult(){
+    const {type}=computeResult();
+    document.getElementById('resultEmoji').textContent=type.emoji;
+    document.getElementById('resultName').textContent=type.name;
+    document.getElementById('resultTagline').textContent=type.tagline;
+
+    const body=document.getElementById('resultBody');
+    body.innerHTML=`
+      <div class="res-card" style="animation-delay:0.1s">
+        <div class="res-card-title">🌙 꿈 성향 스펙트럼</div>
+        <div class="dream-spectrum">
+          ${specLabels.map((label,i)=>`
+            <div class="spec-row">
+              <div class="spec-header">
+                <span class="spec-label">${label}</span>
+                <span class="spec-pct">${type.specValues[i]}%</span>
+              </div>
+              <div class="spec-track">
+                <div class="spec-fill ${specColors[i]}" id="sf${i}"></div>
+              </div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="res-card" style="animation-delay:0.2s">
+        <div class="res-card-title">🔍 무의식 분석</div>
+        <p class="analysis-text">${type.analysis}</p>
+        <div class="dream-chips">
+          ${type.tags.map(t=>`<span class="dream-chip">${t}</span>`).join('')}
+        </div>
+      </div>
+
+      <div class="dream-meaning-card">
+        <span class="meaning-scene">${type.dreamMeaningScene}</span>
+        <div class="meaning-title">${type.dreamMeaningTitle}</div>
+        <p class="meaning-text">${type.dreamMeaning}</p>
+      </div>
+
+      <div class="res-card" style="animation-delay:0.35s">
+        <div class="res-card-title">🤝 꿈 케미</div>
+        <div class="compat-grid">
+          <div class="compat-item">
+            <span class="compat-emoji">${type.good.emoji}</span>
+            <div class="compat-label">✨ 찰떡 유형</div>
+            <div class="compat-name">${type.good.name}</div>
+          </div>
+          <div class="compat-item">
+            <span class="compat-emoji">${type.pair.emoji}</span>
+            <div class="compat-label">💫 보완 유형</div>
+            <div class="compat-name">${type.pair.name}</div>
+          </div>
+        </div>
+      </div>
+
+      <div class="advice-card">
+        <div class="res-card-title">🌟 수면 & 꿈 개선 TIP</div>
+        <div class="advice-list">
+          ${type.advice.map(a=>`
+            <div class="advice-item">
+              <span class="advice-icon">${a.icon}</span>
+              <p class="advice-text">${a.text}</p>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+
+      <div class="share-section">
+        <button class="btn-share" id="btnShare">🌙 결과 공유하기</button>
+        <button class="btn-retry" id="btnRetry">🔄 다시 테스트하기</button>
+        <a href="../index.html" class="btn-back-home">← Mind Balance 홈으로</a>
+      </div>
+
+      <div class="res-card" style="animation-delay:0.65s">
+        <div class="res-card-title" style="text-align:center;margin-bottom:.75rem">다른 꿈 유형</div>
+        <div class="types-row">
+          ${RESULT_TYPES.map(t=>`
+            <div class="type-chip ${t.id===type.id?'current':''}">
+              <span class="type-chip-emoji">${t.emoji}</span>
+              <div class="type-chip-name">${t.name.split(' ')[0]}</div>
+            </div>
+          `).join('')}
+        </div>
+      </div>
+    `;
+
+    switchScreen('screen-result');
+
+    setTimeout(()=>{
+      type.specValues.forEach((v,i)=>{
+        const fill=document.getElementById(`sf${i}`);
+        if(fill)fill.style.width=v+'%';
+      });
+    },400);
+
+    document.getElementById('btnShare').addEventListener('click',()=>{
+      const txt=`나의 꿈 유형: ${type.name}\n${type.tagline}\n\nMind Balance에서 확인해봐! 🌙`;
+      if(navigator.share){navigator.share({title:'DQ 수면·꿈 유형 테스트',text:txt}).catch(()=>{})}
+      else{navigator.clipboard.writeText(txt).then(()=>showToast('📋 결과가 복사됐어요!')).catch(()=>showToast('공유를 지원하지 않아요.'))}
+    });
+    document.getElementById('btnRetry').addEventListener('click',resetTest);
+  }
+
+  /* ─── RESET ─── */
+  function resetTest(){
+    state.currentQ=0;state.scores=[0,0,0,0,0];
+    switchScreen('screen-intro');
+  }
+
+  /* ─── BOOT ─── */
+  document.addEventListener('DOMContentLoaded',()=>{
+    document.getElementById('btnStart').addEventListener('click',()=>{
+      switchScreen('screen-test');
+      renderQuestion(0);
+    });
+    // 테마 버튼 (DQ는 항상 dark 권장이지만 토글 가능)
+    document.getElementById('themeToggleBtn').addEventListener('click',()=>{
+      const cur=document.documentElement.getAttribute('data-theme');
+      const next=cur==='dark'?'light':'dark';
+      document.documentElement.setAttribute('data-theme',next);
+      localStorage.setItem('mb_theme',next);
+      document.getElementById('themeIcon').textContent=next==='dark'?'🌙':'☀️';
+    });
+  });
+  </script>
+</body>
+</html>
